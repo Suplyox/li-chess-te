@@ -1,0 +1,11 @@
+{
+  "name": "pocketchess",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "stockfish": "^19.0.0"
+  },
+  "scripts": {
+    "build": "mkdir -p public/stockfish && cp index.html manifest.json icon.svg sw.js public/ && cp node_modules/stockfish/bin/stockfish-19-lite-single.js node_modules/stockfish/bin/stockfish-19-lite-single.wasm public/stockfish/"
+  }
+}
