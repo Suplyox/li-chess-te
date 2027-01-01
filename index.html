@@ -632,6 +632,51 @@
   }
 
   /* P2P & QR */
+  .sub-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px;
+    background: var(--bg);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+  }
+
+  .sub-tab {
+    background: transparent;
+    color: var(--muted);
+    border: none;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .sub-tab.active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .room-code-display {
+    background: var(--bg);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .room-code-big {
+    font-family: ui-monospace, SFMono-Regular, monospace;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: 0.22em;
+    color: var(--accent);
+  }
+
   .p2p-status {
     display: inline-flex;
     align-items: center;
@@ -1196,7 +1241,7 @@
   <div class="mode-tabs" role="tablist">
     <button class="mode-tab active" data-mode="bot" role="tab">vs Offline Bot</button>
     <button class="mode-tab" data-mode="local" role="tab">Pass &amp; Play</button>
-    <button class="mode-tab" data-mode="p2p" role="tab">Local Wi-Fi P2P</button>
+    <button class="mode-tab" data-mode="p2p" role="tab">Online &amp; Wi-Fi</button>
     <button class="mode-tab" data-mode="analysis" role="tab">Analysis</button>
   </div>
 
@@ -1265,7 +1310,7 @@
     <div class="mobile-mode-switcher">
       <button class="mobile-mode-btn active" data-mode="bot">Bot</button>
       <button class="mobile-mode-btn" data-mode="local">2P</button>
-      <button class="mobile-mode-btn" data-mode="p2p">Wi-Fi</button>
+      <button class="mobile-mode-btn" data-mode="p2p">Online</button>
       <button class="mobile-mode-btn" data-mode="analysis">Analysis</button>
     </div>
     <div id="statusBanner" class="status-banner">
@@ -1351,20 +1396,55 @@
       <button id="startLocalBtn" class="btn btn-primary">New Pass &amp; Play Game</button>
     </div>
 
-    <!-- Local Wi-Fi P2P Card -->
+    <!-- Online & Local Wi-Fi Multiplayer Card -->
     <div id="p2pPanel" class="card hidden">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <div class="section-title">Local Wi-Fi QR Pairing</div>
+        <div class="section-title">Multiplayer</div>
         <div id="p2pStatus" class="p2p-status"><span class="p2p-dot"></span><span>Offline</span></div>
       </div>
-      <p class="p2p-step">
-        Zero-server local Wi-Fi play. Host shows an Invite QR, Guest scans it to show a Reply QR, and Host scans back to connect instantly.
-      </p>
 
-      <div id="p2pRoleBtns" class="btn-row">
-        <button id="hostP2pBtn" class="btn btn-primary">1. Host (White)</button>
-        <button id="joinP2pBtn" class="btn btn-blue">2. Join (Black)</button>
+      <div id="mpSubTabs" class="sub-tabs">
+        <button id="subTabOnline" class="sub-tab active">Online (Internet)</button>
+        <button id="subTabWifi" class="sub-tab">Local Wi-Fi (QR)</button>
       </div>
+
+      <!-- ONLINE SUB-PANEL (Quick Match + 4-Digit Room Code / Invite Link) -->
+      <div id="onlineSubPanel" style="display:flex;flex-direction:column;gap:9px;">
+        <button id="quickMatchBtn" class="btn btn-primary">Quick Match (Random Player)</button>
+        <button id="cancelQuickMatchBtn" class="btn btn-danger hidden">Cancel Search</button>
+
+        <div style="display:flex;align-items:center;gap:8px;margin:2px 0;">
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+          <span style="font-size:0.7rem;color:var(--muted);font-weight:700;">OR PLAY A FRIEND</span>
+          <div style="flex:1;height:1px;background:var(--border);"></div>
+        </div>
+
+        <button id="createRoomBtn" class="btn btn-blue">Create Room &amp; Invite Link</button>
+
+        <div id="roomCreatedBox" class="room-code-display hidden">
+          <div style="font-size:0.74rem;color:var(--muted);">Share this code or invite link</div>
+          <div id="roomCodeText" class="room-code-big">----</div>
+          <div class="btn-row">
+            <button id="copyRoomLinkBtn" class="btn btn-primary">Copy Invite Link</button>
+            <button id="copyRoomCodeBtn" class="btn">Copy Code</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:6px;">
+          <input id="joinRoomInput" type="text" placeholder="4-digit room code..." maxlength="8" inputmode="numeric">
+          <button id="joinRoomBtn" class="btn btn-blue" style="flex:0 0 auto;min-width:66px;">Join</button>
+        </div>
+      </div>
+
+      <!-- LOCAL WI-FI QR SUB-PANEL -->
+      <div id="wifiSubPanel" class="hidden" style="display:flex;flex-direction:column;gap:9px;">
+        <p class="p2p-step">
+          100% offline local Wi-Fi play. Host shows an Invite QR, Guest scans it to show a Reply QR, and Host scans back.
+        </p>
+        <div id="p2pRoleBtns" class="btn-row">
+          <button id="hostP2pBtn" class="btn btn-primary">1. Host (White)</button>
+          <button id="joinP2pBtn" class="btn btn-blue">2. Join (Black)</button>
+        </div>
 
       <div id="p2pHostFlow" class="hidden" style="display:flex;flex-direction:column;gap:10px;">
         <div id="hostQrCard" class="qr-card">
@@ -1410,6 +1490,8 @@
             <button id="copyAnswerBtn" class="btn">Copy Reply Code</button>
           </div>
         </details>
+      </div>
+
       </div>
 
       <div id="p2pConnectedControls" class="hidden btn-row">
@@ -2238,8 +2320,9 @@
   let dragging = null;
   let pendingPromo = null;
 
-  // WebRTC P2P
+  // WebRTC P2P & Online PeerJS
   let pc = null, dc = null, p2pRole = null, p2pConnected = false;
+  let onlinePeer = null, onlineConn = null, quickMatchAborted = false;
 
   // DOM
   const canvas = document.getElementById('chessCanvas');
@@ -2542,8 +2625,8 @@
     appendChat('You', clean, 'me');
     playSound('chat');
 
-    if (mode === 'p2p' && dc && dc.readyState === 'open') {
-      dc.send(JSON.stringify({ type: 'chat', text: clean }));
+    if (mode === 'p2p' && p2pConnected) {
+      p2pSend({ type: 'chat', text: clean });
     } else if (mode === 'bot') {
       const reply = BOT_REPLIES[clean];
       if (reply) {
@@ -2873,8 +2956,8 @@
       flipped = state.turn === 'b';
     }
 
-    if (mode === 'p2p' && !fromRemote && dc && dc.readyState === 'open') {
-      dc.send(JSON.stringify({ type: 'move', from: m.from, to: m.to, promo: m.promo || null }));
+    if (mode === 'p2p' && !fromRemote && p2pConnected) {
+      p2pSend({ type: 'move', from: m.from, to: m.to, promo: m.promo || null });
     }
 
     updateUI();
@@ -3350,16 +3433,55 @@
     p2pStatusEl.innerHTML = `<span class="p2p-dot"></span><span>${text}</span>`;
   }
 
+  function p2pSend(obj) {
+    if (dc && dc.readyState === 'open') {
+      dc.send(JSON.stringify(obj));
+    } else if (onlineConn && onlineConn.open) {
+      onlineConn.send(obj);
+    }
+  }
+
+  function handleIncomingP2pMessage(msg) {
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.type === 'move') {
+      const found = generateLegalMoves(state).find(m =>
+        m.from.r === msg.from.r && m.from.c === msg.from.c &&
+        m.to.r === msg.to.r && m.to.c === msg.to.c &&
+        (m.promo || null) === (msg.promo || null)
+      );
+      if (found) executeMove(found, true);
+    } else if (msg.type === 'chat' && msg.text) {
+      appendChat('Opponent', String(msg.text).slice(0, 160), 'opp');
+      playSound('chat');
+    } else if (msg.type === 'resign') {
+      gameOver = true;
+      const winner = p2pRole === 'host' ? 'White' : 'Black';
+      gameOverMsg = { title: `${winner} wins by resignation`, sub: 'Your opponent resigned' };
+      playSound('gameover');
+      updateUI();
+    } else if (msg.type === 'rematch') {
+      showToast('Opponent started a rematch!');
+      startNewGame('0|0');
+    }
+  }
+
   function closeP2p() {
     stopQrScanner();
+    quickMatchAborted = true;
     if (dc) { try { dc.close(); } catch (e) {} dc = null; }
     if (pc) { try { pc.close(); } catch (e) {} pc = null; }
+    if (onlineConn) { try { onlineConn.close(); } catch (e) {} onlineConn = null; }
+    if (onlinePeer) { try { onlinePeer.destroy(); } catch (e) {} onlinePeer = null; }
     p2pConnected = false; p2pRole = null;
     p2pHostFlow.classList.add('hidden');
     p2pJoinFlow.classList.add('hidden');
     joinQrCard.classList.add('hidden');
     p2pConnectedControls.classList.add('hidden');
     p2pRoleBtns.classList.remove('hidden');
+    document.getElementById('roomCreatedBox').classList.add('hidden');
+    document.getElementById('cancelQuickMatchBtn').classList.add('hidden');
+    document.getElementById('quickMatchBtn').disabled = false;
+    document.getElementById('mpSubTabs').classList.remove('hidden');
     setP2pStatus('Offline', '');
     updateUI();
   }
@@ -3513,10 +3635,219 @@
   });
 
   document.getElementById('p2pRematchBtn').addEventListener('click', () => {
-    if (dc && dc.readyState === 'open') { dc.send(JSON.stringify({ type: 'rematch' })); startNewGame('0|0'); }
+    if (p2pConnected) { p2pSend({ type: 'rematch' }); startNewGame('0|0'); }
   });
 
   document.getElementById('p2pDisconnectBtn').addEventListener('click', () => { closeP2p(); showToast('Disconnected'); });
+
+  // Sub-tabs: Online (Internet) vs Local Wi-Fi (QR)
+  const subTabOnline = document.getElementById('subTabOnline');
+  const subTabWifi = document.getElementById('subTabWifi');
+  const onlineSubPanel = document.getElementById('onlineSubPanel');
+  const wifiSubPanel = document.getElementById('wifiSubPanel');
+
+  function setMpSubTab(which) {
+    const isOnline = which === 'online';
+    subTabOnline.classList.toggle('active', isOnline);
+    subTabWifi.classList.toggle('active', !isOnline);
+    onlineSubPanel.classList.toggle('hidden', !isOnline);
+    wifiSubPanel.classList.toggle('hidden', isOnline);
+  }
+  subTabOnline.addEventListener('click', () => setMpSubTab('online'));
+  subTabWifi.addEventListener('click', () => setMpSubTab('wifi'));
+
+  // Lazy-load PeerJS only when Online Play is clicked (keeps offline boot 100% network-free)
+  let peerJsPromise = null;
+  function loadPeerJS() {
+    if (typeof window.Peer !== 'undefined') return Promise.resolve();
+    if (peerJsPromise) return peerJsPromise;
+    peerJsPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+      s.onload = () => resolve();
+      s.onerror = () => { peerJsPromise = null; reject(new Error('Offline or PeerJS blocked')); };
+      document.head.appendChild(s);
+    });
+    return peerJsPromise;
+  }
+
+  const PEER_CONFIG = {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    }
+  };
+
+  function bindOnlineConnection(conn, role) {
+    onlineConn = conn;
+    p2pRole = role;
+    conn.on('open', () => {
+      p2pConnected = true;
+      onlineSubPanel.classList.add('hidden');
+      wifiSubPanel.classList.add('hidden');
+      document.getElementById('mpSubTabs').classList.add('hidden');
+      p2pConnectedControls.classList.remove('hidden');
+      setP2pStatus('Online Connected', 'connected');
+      appendChat('System', 'Connected online! Live chat is active.', 'sys');
+      showToast('Connected! Game started.');
+      startNewGame('0|0');
+    });
+    conn.on('data', (data) => handleIncomingP2pMessage(data));
+    conn.on('close', () => {
+      if (p2pConnected) { showToast('Opponent disconnected'); closeP2p(); setMpSubTab('online'); }
+    });
+    conn.on('error', () => {
+      if (p2pConnected) { showToast('Connection lost'); closeP2p(); setMpSubTab('online'); }
+    });
+  }
+
+  // 1) Create 4-digit Room Code & Shareable Invite Link
+  let currentRoomCode = '';
+  document.getElementById('createRoomBtn').addEventListener('click', async () => {
+    if (!navigator.onLine) { showToast('You are offline — use Local Wi-Fi QR instead'); return; }
+    closeP2p();
+    setP2pStatus('Creating room...', 'waiting');
+    try {
+      await loadPeerJS();
+      currentRoomCode = String(Math.floor(1000 + Math.random() * 9000));
+      const peerId = `pocketchess-rm-${currentRoomCode}`;
+      onlinePeer = new window.Peer(peerId, PEER_CONFIG);
+      onlinePeer.on('open', () => {
+        document.getElementById('roomCodeText').textContent = currentRoomCode;
+        document.getElementById('roomCreatedBox').classList.remove('hidden');
+        setP2pStatus(`Room ${currentRoomCode} Ready`, 'waiting');
+        showToast(`Room ${currentRoomCode} ready — share the link!`);
+      });
+      onlinePeer.on('connection', (conn) => {
+        if (p2pConnected) { conn.close(); return; }
+        bindOnlineConnection(conn, 'host');
+      });
+      onlinePeer.on('error', (err) => {
+        showToast('Could not create room: ' + (err.type || 'network error'));
+        closeP2p();
+      });
+    } catch (e) {
+      showToast('Need internet for Online Play');
+      closeP2p();
+    }
+  });
+
+  document.getElementById('copyRoomLinkBtn').addEventListener('click', () => {
+    if (!currentRoomCode) return;
+    const base = window.location.href.split('?')[0];
+    copyText(`${base}?room=${currentRoomCode}`);
+  });
+
+  document.getElementById('copyRoomCodeBtn').addEventListener('click', () => {
+    if (currentRoomCode) copyText(currentRoomCode);
+  });
+
+  // 2) Join Room by 4-digit code (or ?room=XXXX URL param)
+  async function joinOnlineRoom(code) {
+    const clean = String(code || '').replace(/[^0-9a-zA-Z]/g, '').trim();
+    if (!clean) { showToast('Enter a 4-digit room code'); return; }
+    if (!navigator.onLine) { showToast('You are offline — use Local Wi-Fi QR instead'); return; }
+    closeP2p();
+    setP2pStatus(`Joining ${clean}...`, 'waiting');
+    try {
+      await loadPeerJS();
+      onlinePeer = new window.Peer(undefined, PEER_CONFIG);
+      onlinePeer.on('open', () => {
+        const conn = onlinePeer.connect(`pocketchess-rm-${clean}`, { reliable: true });
+        bindOnlineConnection(conn, 'guest');
+      });
+      onlinePeer.on('error', () => {
+        showToast(`Room ${clean} not found or already full`);
+        closeP2p();
+      });
+    } catch (e) {
+      showToast('Need internet for Online Play');
+      closeP2p();
+    }
+  }
+
+  document.getElementById('joinRoomBtn').addEventListener('click', () => {
+    joinOnlineRoom(document.getElementById('joinRoomInput').value);
+  });
+
+  // 3) Quick Match (Random Opponent Lobby using public deterministic slots)
+  document.getElementById('quickMatchBtn').addEventListener('click', async () => {
+    if (!navigator.onLine) { showToast('You are offline — use Local Wi-Fi QR instead'); return; }
+    closeP2p();
+    quickMatchAborted = false;
+    document.getElementById('quickMatchBtn').disabled = true;
+    document.getElementById('cancelQuickMatchBtn').classList.remove('hidden');
+    setP2pStatus('Searching for player...', 'waiting');
+
+    try {
+      await loadPeerJS();
+      const SLOTS = 4;
+      // Try claiming slot 1..SLOTS as host; if slot is taken, connect to that waiting host!
+      async function trySlot(slotNum) {
+        if (quickMatchAborted || p2pConnected) return;
+        const slotId = `pocketchess-qm-slot-${slotNum}`;
+        const p = new window.Peer(slotId, PEER_CONFIG);
+        onlinePeer = p;
+
+        p.on('open', () => {
+          // We claimed this open slot — wait for a random guest to join!
+          setP2pStatus('Waiting for opponent...', 'waiting');
+          showToast('Waiting for a random opponent to join...');
+        });
+
+        p.on('connection', (conn) => {
+          if (p2pConnected || quickMatchAborted) { conn.close(); return; }
+          bindOnlineConnection(conn, 'host');
+        });
+
+        p.on('error', (err) => {
+          if (quickMatchAborted || p2pConnected) return;
+          if (err && err.type === 'unavailable-id') {
+            // Someone is ALREADY waiting in this slot! Connect to them as Guest!
+            try { p.destroy(); } catch (e) {}
+            const guestPeer = new window.Peer(undefined, PEER_CONFIG);
+            onlinePeer = guestPeer;
+            let connectedToSlot = false;
+            const fallbackTimer = setTimeout(() => {
+              if (!connectedToSlot && !quickMatchAborted && !p2pConnected) {
+                try { guestPeer.destroy(); } catch (e) {}
+                if (slotNum < SLOTS) trySlot(slotNum + 1);
+                else { showToast('All quick-match slots busy — try again'); closeP2p(); }
+              }
+            }, 3500);
+
+            guestPeer.on('open', () => {
+              const conn = guestPeer.connect(slotId, { reliable: true });
+              conn.on('open', () => { connectedToSlot = true; clearTimeout(fallbackTimer); });
+              bindOnlineConnection(conn, 'guest');
+            });
+            guestPeer.on('error', () => {
+              clearTimeout(fallbackTimer);
+              if (!quickMatchAborted && !p2pConnected) {
+                try { guestPeer.destroy(); } catch (e) {}
+                if (slotNum < SLOTS) trySlot(slotNum + 1);
+                else { showToast('No open match found — try again'); closeP2p(); }
+              }
+            });
+          } else {
+            showToast('Quick Match network error');
+            closeP2p();
+          }
+        });
+      }
+      trySlot(1);
+    } catch (e) {
+      showToast('Need internet for Quick Match');
+      closeP2p();
+    }
+  });
+
+  document.getElementById('cancelQuickMatchBtn').addEventListener('click', () => {
+    closeP2p();
+    showToast('Search canceled');
+  });
 
   /* =========================================================
      11. SKINS & THEMES MODAL
@@ -3717,8 +4048,8 @@
   document.getElementById('resignBtn').addEventListener('click', () => {
     if (gameOver || mode === 'analysis') return;
     gameOver = true; stopClock();
-    if (mode === 'p2p' && dc && dc.readyState === 'open') {
-      dc.send(JSON.stringify({ type: 'resign' }));
+    if (mode === 'p2p' && p2pConnected) {
+      p2pSend({ type: 'resign' });
       const winner = p2pRole === 'host' ? 'Black' : 'White';
       gameOverMsg = { title: `${winner} wins by resignation`, sub: 'You resigned' };
     } else if (mode === 'bot') {
@@ -3834,6 +4165,18 @@
 
     // Activate Stockfish 19 Lite + Offline Service Worker automatically when hosted on HTTPS (e.g., Vercel)
     initStockfishIfHosted();
+    // Auto-join online room if opened via ?room=XXXX invite link
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const roomParam = params.get('room');
+      if (roomParam) {
+        switchMode('p2p', true);
+        setMpSubTab('online');
+        document.getElementById('joinRoomInput').value = roomParam;
+        joinOnlineRoom(roomParam);
+      }
+    } catch (e) {}
+
     if ('serviceWorker' in navigator && window.location.protocol === 'https:' && !window.location.hostname.endsWith('googleusercontent.com')) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
