@@ -1,4 +1,5 @@
-const CACHE_NAME = 'pocketchess-v11';
+const CACHE_NAME = 'pocketchess-v12';
+const VOICE_CACHE = 'pocketchess-voices-v1';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -28,7 +29,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== VOICE_CACHE).map((k) => caches.delete(k)))
     )
   );
   self.clients.claim();
@@ -37,6 +38,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  // Keep /voices/ lite & streamable with native HTTP Range seeking unless user downloaded them offline
+  if (url.pathname.includes('/voices/')) {
+    return;
+  }
   const isHtml = event.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
   if (isHtml) {
     event.respondWith(
