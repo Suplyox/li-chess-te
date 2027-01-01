@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#161512">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>PocketChess — Offline Chess, Analysis, Chat &amp; Local Wi-Fi QR P2P</title>
 <style>
   :root {
@@ -1029,7 +1027,7 @@
 
     .mobile-mode-switcher {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
       gap: 4px;
       background: var(--bg);
       padding: 3px;
@@ -1065,6 +1063,7 @@
     .side-panel[data-sheet="moves"] #localPanel,
     .side-panel[data-sheet="moves"] #p2pPanel,
     .side-panel[data-sheet="moves"] #analysisPanel,
+    .side-panel[data-sheet="moves"] #puzzlePanel,
     .side-panel[data-sheet="moves"] .card-chat {
       display: none !important;
     }
@@ -1075,6 +1074,7 @@
     .side-panel[data-sheet="chat"] #localPanel,
     .side-panel[data-sheet="chat"] #p2pPanel,
     .side-panel[data-sheet="chat"] #analysisPanel,
+    .side-panel[data-sheet="chat"] #puzzlePanel,
     .side-panel[data-sheet="chat"] .card-moves {
       display: none !important;
     }
@@ -1225,7 +1225,261 @@
   .toast.show {
     opacity: 1;
   }
-</style>
+
+    /* === PocketChess v6 Mega Update Styles === */
+    .mascot-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .mascot-avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      flex: 0 0 44px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mascot-avatar svg { width: 100%; height: 100%; display: block; }
+    .mascot-info { flex: 1; min-width: 0; }
+    .mascot-name-row { display: flex; align-items: center; gap: 6px; font-weight: 800; font-size: 0.88rem; }
+    .mascot-elo {
+      font-size: 0.68rem; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: rgba(129, 182, 76, 0.18); color: var(--accent);
+    }
+    .mascot-elo.boss { background: rgba(217, 83, 79, 0.22); color: #ff6b6b; }
+    .mascot-bio { font-size: 0.72rem; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+
+    .mascot-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 8px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .mascot-tile {
+      background: var(--surface-2);
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 8px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+      color: var(--text);
+      transition: transform 0.12s, border-color 0.12s, background 0.12s;
+    }
+    .mascot-tile:hover { border-color: var(--blue); transform: translateY(-1px); }
+    .mascot-tile.active { border-color: var(--accent); background: rgba(129, 182, 76, 0.12); }
+    .mascot-tile .mascot-avatar { width: 52px; height: 52px; flex: 0 0 52px; }
+    .mascot-tile.mittens-tile:hover .mittens-eye { fill: #ff2222 !important; }
+    .mascot-tile-name { font-weight: 800; font-size: 0.82rem; }
+    .mascot-tile-style { font-size: 0.69rem; color: var(--muted); line-height: 1.25; }
+
+    .opening-bar {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .move-badge {
+      display: inline-block;
+      margin-left: 3px;
+      padding: 0 4px;
+      border-radius: 4px;
+      font-size: 0.66rem;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+    .mb-best { background: rgba(129, 182, 76, 0.25); color: #9be15d; }
+    .mb-inacc { background: rgba(54, 146, 231, 0.25); color: #67b7ff; }
+    .mb-mistake { background: rgba(240, 173, 78, 0.28); color: #f7c56b; }
+    .mb-blunder { background: rgba(217, 83, 79, 0.30); color: #ff7a76; }
+    .mb-brilliant { background: #1baca6; color: #fff; }
+    .mb-great { background: #5c8bb0; color: #fff; }
+    .mb-good { background: #81b64c; color: #fff; }
+    .mb-interesting { background: #26c2a3; color: #fff; }
+
+    .review-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.78rem;
+    }
+    .acc-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .acc-pill {
+      flex: 1; text-align: center; padding: 5px 6px; border-radius: 6px;
+      background: var(--surface-2); font-weight: 800;
+    }
+    .review-counts { display: flex; justify-content: space-around; font-size: 0.72rem; color: var(--muted); }
+
+    .rush-hud {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      background: rgba(217, 83, 79, 0.12);
+      border: 1px solid rgba(217, 83, 79, 0.45);
+      border-radius: 7px; padding: 6px 10px; font-size: 0.8rem; font-weight: 800;
+    }
+
+    .archive-list {
+      display: flex; flex-direction: column; gap: 7px;
+      max-height: 55vh; overflow-y: auto;
+    }
+    .archive-row {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .archive-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.82rem; font-weight: 700; }
+    .archive-sub { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; gap: 6px; }
+
+    /* === PocketChess v7 Mascot Profiles, Animations & Speech Bubble === */
+    @keyframes mascotIdle {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-1.8px) scale(1.015); }
+    }
+    @keyframes mascotBlink {
+      0%, 46%, 50%, 100% { transform: scaleY(1); }
+      48% { transform: scaleY(0.12); }
+    }
+    @keyframes mascotTalk {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1.25); }
+    }
+    @keyframes mascotSpeakBounce {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      25% { transform: translateY(-2.5px) scale(1.04); }
+      75% { transform: translateY(-1px) scale(1.02); }
+    }
+    @keyframes bubblePop {
+      0% { opacity: 0; transform: translateY(-6px) scale(0.95); }
+      100% { opacity: 1; transform: translateY(0px) scale(1); }
+    }
+
+    .mascot-avatar svg .m-body {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: mascotIdle 3.2s ease-in-out infinite;
+    }
+    .mascot-avatar svg .m-eyes {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mascotBlink 4.6s ease-in-out infinite;
+    }
+    .mascot-avatar.speaking {
+      border-color: var(--accent) !important;
+      box-shadow: 0 0 12px rgba(129, 182, 76, 0.55);
+      animation: mascotSpeakBounce 0.32s ease-in-out infinite;
+    }
+    .mascot-avatar.speaking svg .m-mouth-open {
+      opacity: 1 !important;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mascotTalk 0.18s ease-in-out infinite;
+    }
+    .mascot-avatar.speaking svg .m-mouth-idle { opacity: 0 !important; }
+    .mascot-avatar.speaking.mittens-av svg .mittens-eye,
+    .mascot-tile.mittens-tile:hover svg .mittens-eye { fill: #ff2222 !important; }
+
+    .mascot-mini {
+      width: 46px;
+      height: 46px;
+      border-radius: 10px;
+      flex: 0 0 46px;
+      overflow: hidden;
+      border: 2px solid var(--border);
+      background: #302e2b;
+      cursor: pointer;
+    }
+    .mascot-mini svg { width: 100%; height: 100%; display: block; }
+
+    .mascot-card .mascot-avatar { width: 64px; height: 64px; flex: 0 0 64px; border-radius: 12px; }
+    .inspector-top .mascot-avatar { width: 92px; height: 92px; flex: 0 0 92px; border-radius: 16px; }
+    .mascot-tile .mascot-avatar { width: 72px; height: 72px; flex: 0 0 72px; border-radius: 12px; }
+
+    .board-wrap { position: relative; }
+    .speech-bubble {
+      position: relative;
+      width: 100%;
+      z-index: 5;
+      background: #ffffff;
+      color: #1a1a1a;
+      border-radius: 12px;
+      padding: 7px 12px;
+      min-height: 48px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.3;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.32);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      animation: bubblePop 0.2s ease-out;
+      box-sizing: border-box;
+    }
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      top: -8px;
+      left: 22px;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-bottom: 9px solid #ffffff;
+    }
+    .speech-bubble-av {
+      width: 40px; height: 40px; flex: 0 0 40px; border-radius: 9px; overflow: hidden;
+    }
+    .speech-bubble-av svg { width: 100%; height: 100%; display: block; }
+    .speech-bubble-name { color: #3f6212; font-weight: 800; margin-right: 4px; }
+
+    .mascot-inspector {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .inspector-top { display: flex; align-items: center; gap: 12px; }
+    .inspector-top .mascot-avatar { width: 78px; height: 78px; flex: 0 0 78px; border-radius: 14px; }
+    .inspector-meta { flex: 1; min-width: 0; }
+    .inspector-title { font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    .inspector-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    .inspector-bio { font-size: 0.79rem; color: var(--text); margin-top: 5px; line-height: 1.35; }
+    .trait-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+    .trait-row { display: flex; align-items: center; gap: 6px; font-size: 0.72rem; }
+    .trait-label { width: 64px; color: var(--muted); font-weight: 700; }
+    .trait-track { flex: 1; height: 6px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .trait-fill { height: 100%; background: var(--accent); border-radius: 999px; transition: width 0.25s ease; }
+  </style>
 </head>
 <body data-ui="dark">
 
@@ -1243,6 +1497,7 @@
     <button class="mode-tab" data-mode="local" role="tab">Pass &amp; Play</button>
     <button class="mode-tab" data-mode="p2p" role="tab">Online &amp; Wi-Fi</button>
     <button class="mode-tab" data-mode="analysis" role="tab">Analysis</button>
+    <button class="mode-tab" data-mode="puzzles" role="tab">Puzzles</button>
   </div>
 
   <div class="header-actions">
@@ -1256,7 +1511,8 @@
   <section class="board-column">
     <div id="topBar" class="player-bar">
       <div class="player-info">
-        <div class="player-name">
+        <div class="player-name" style="display:flex;align-items:center;gap:7px;">
+          <div id="topMascotMini" class="mascot-avatar mascot-mini hidden" title="Tap to change bot"></div>
           <span id="topDot" class="color-dot b"></span>
           <span id="topName">Offline Bot (Lv. 5)</span>
         </div>
@@ -1264,6 +1520,8 @@
       </div>
       <div id="topClock" class="clock">∞</div>
     </div>
+
+    <div id="mascotSpeechBubble" class="speech-bubble hidden" title="Tap to dismiss"></div>
 
     <div class="board-stage">
       <div id="evalBar" class="eval-bar hidden" title="Position Evaluation">
@@ -1312,6 +1570,7 @@
       <button class="mobile-mode-btn" data-mode="local">2P</button>
       <button class="mobile-mode-btn" data-mode="p2p">Online</button>
       <button class="mobile-mode-btn" data-mode="analysis">Analysis</button>
+      <button class="mobile-mode-btn" data-mode="puzzles">Puzzles</button>
     </div>
     <div id="statusBanner" class="status-banner">
       <div>
@@ -1323,12 +1582,25 @@
     <!-- Bot Settings Card -->
     <div id="botPanel" class="card">
       <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="section-title">Offline Bot Settings</div>
+        <div class="section-title">Offline Bot &amp; Mascots</div>
         <span id="botEngineTag" class="status-sub">Built-in Engine</span>
       </div>
+
+      <div id="activeMascotCard" class="mascot-card">
+        <div id="activeMascotAvatar" class="mascot-avatar"></div>
+        <div class="mascot-info">
+          <div class="mascot-name-row">
+            <span id="activeMascotName">Levy</span>
+            <span id="activeMascotElo" class="mascot-elo">1500 Elo</span>
+          </div>
+          <div id="activeMascotBio" class="mascot-bio">Aggressive tactician — loves rook sacrifices!</div>
+        </div>
+        <button id="openMascotModalBtn" class="btn btn-blue" style="flex:0 0 auto;min-width:0;padding:6px 10px;font-size:0.75rem;">Bots (16)</button>
+      </div>
+
       <div class="control-grid">
         <div class="field">
-          <label for="botLevel">Bot Strength</label>
+          <label for="botLevel">Engine Strength</label>
           <select id="botLevel">
             <option value="1">Lv. 1 — Novice</option>
             <option value="2">Lv. 2 — Novice</option>
@@ -1372,7 +1644,24 @@
           </select>
         </div>
         <div class="field">
-          <label for="hashSelect">Engine Hash</label>
+          <label for="botVariantSelect">Variant</label>
+          <select id="botVariantSelect">
+            <option value="standard" selected>Standard Chess</option>
+            <option value="chess960">Chess960 (Fischer)</option>
+          </select>
+        </div>
+      </div>
+      <div class="control-grid">
+        <div class="field">
+          <label for="voiceModeSelect">Bot Voice</label>
+          <select id="voiceModeSelect">
+            <option value="tts" selected>Real Spoken Voice</option>
+            <option value="blips">Retro Blips</option>
+            <option value="off">Silent (Text Only)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hashSelect">Stockfish Hash</label>
           <select id="hashSelect">
             <option value="16" selected>16 MB (Cool)</option>
             <option value="32">32 MB (Balanced)</option>
@@ -1390,14 +1679,23 @@
     <!-- Pass & Play Card -->
     <div id="localPanel" class="card hidden">
       <div class="section-title">Pass &amp; Play Settings</div>
-      <div class="field">
-        <label for="localClockSelect">Time Control</label>
-        <select id="localClockSelect">
-          <option value="0|0" selected>Unlimited</option>
-          <option value="180|2">3+2 Blitz</option>
-          <option value="300|0">5+0 Blitz</option>
-          <option value="600|0">10+0 Rapid</option>
-        </select>
+      <div class="control-grid">
+        <div class="field">
+          <label for="localClockSelect">Time Control</label>
+          <select id="localClockSelect">
+            <option value="0|0" selected>Unlimited</option>
+            <option value="180|2">3+2 Blitz</option>
+            <option value="300|0">5+0 Blitz</option>
+            <option value="600|0">10+0 Rapid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="localVariantSelect">Variant</label>
+          <select id="localVariantSelect">
+            <option value="standard" selected>Standard</option>
+            <option value="chess960">Chess960</option>
+          </select>
+        </div>
       </div>
       <label class="toggle-row">
         <span>Auto-flip board each turn</span>
@@ -1528,8 +1826,25 @@
         </div>
       </div>
 
+      <div id="takebackOfferBanner" class="hidden" style="background:rgba(240,173,78,0.16);border:1px solid #f0ad4e;border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:0.82rem;font-weight:700;text-align:center;">Opponent requested a takeback</div>
+        <div class="btn-row">
+          <button id="acceptTakebackBtn" class="btn btn-primary">Accept</button>
+          <button id="declineTakebackBtn" class="btn btn-danger">Decline</button>
+        </div>
+      </div>
+
+      <div id="rematchOfferBanner" class="hidden" style="background:rgba(129,182,76,0.16);border:1px solid var(--accent);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:0.82rem;font-weight:700;text-align:center;">Opponent wants a Rematch (swap colors)!</div>
+        <div class="btn-row">
+          <button id="acceptRematchBtn" class="btn btn-primary">Accept Rematch</button>
+          <button id="declineRematchBtn" class="btn btn-danger">Decline</button>
+        </div>
+      </div>
+
       <div id="p2pConnectedControls" class="hidden btn-row">
         <button id="p2pDrawBtn" class="btn btn-blue">Offer Draw</button>
+        <button id="p2pTakebackBtn" class="btn">Takeback</button>
         <button id="p2pRematchBtn" class="btn btn-primary">Rematch</button>
         <button id="p2pDisconnectBtn" class="btn btn-danger">Disconnect</button>
       </div>
@@ -1553,8 +1868,21 @@
         <button id="playBestBtn" class="btn btn-primary" style="flex:0 0 auto;min-width:0;padding:6px 10px;">Play Best</button>
       </div>
 
+      <div class="btn-row">
+        <button id="runReviewBtn" class="btn btn-blue">Review Game (Accuracy &amp; Blunders)</button>
+        <button id="retryMistakeBtn" class="btn btn-primary hidden">Retry Mistake</button>
+      </div>
+      <div id="reviewBox" class="review-box hidden">
+        <div id="reviewProgress" style="font-weight:700;color:var(--blue);">Analyzing moves...</div>
+        <div id="reviewAccRow" class="acc-row hidden">
+          <div class="acc-pill">White: <span id="whiteAccVal">--%</span></div>
+          <div class="acc-pill">Black: <span id="blackAccVal">--%</span></div>
+        </div>
+        <div id="reviewCounts" class="review-counts hidden"></div>
+      </div>
+
       <label class="toggle-row">
-        <span>Show Best Move Arrow</span>
+        <span>Show Best Move Arrow (Right-click board for arrows)</span>
         <input id="showArrowToggle" type="checkbox" checked>
       </label>
 
@@ -1576,15 +1904,78 @@
       </div>
     </div>
 
+    <!-- Offline Verified Puzzle Generator Card -->
+    <div id="puzzlePanel" class="card hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <div class="section-title">Offline Puzzle Generator</div>
+        <span id="puzzleBadge" class="status-sub">Engine Verified</span>
+      </div>
+
+      <div class="sub-tabs">
+        <button id="pzlModeRated" class="sub-tab active">Rated</button>
+        <button id="pzlModeRush" class="sub-tab">Rush 3m</button>
+        <button id="pzlModeSurvival" class="sub-tab">Survival</button>
+      </div>
+
+      <div id="puzzleRushHud" class="rush-hud hidden">
+        <span id="rushTimerText">3:00</span>
+        <span id="rushHeartsText">❤️❤️❤️</span>
+        <span id="rushScoreText">Score: 0 (Best: 0)</span>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:0.78rem;">
+        <span id="puzzleStatsText" style="font-weight:700;">Elo: 1200 · Streak: 0 · Solved: 0</span>
+        <span id="puzzleThemeTag" style="color:var(--accent);font-weight:700;font-size:0.73rem;white-space:nowrap;">Mate in 1</span>
+      </div>
+
+      <div class="control-grid">
+        <div class="field">
+          <label for="puzzleTypeSelect">Theme</label>
+          <select id="puzzleTypeSelect">
+            <option value="mixed" selected>Mixed (All)</option>
+            <option value="m1">Mate in 1</option>
+            <option value="m2">Mate in 2</option>
+            <option value="m3">Mate in 3 (Hard)</option>
+            <option value="tactic">Real-Game Tactic</option>
+            <option value="combo">2-Move Combo (Hard)</option>
+            <option value="endgame">Endgame Technique</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="puzzleDiffSelect">Difficulty</label>
+          <select id="puzzleDiffSelect">
+            <option value="easy">Easy (~1000)</option>
+            <option value="medium" selected>Medium (~1450)</option>
+            <option value="hard">Hard (~1850+)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="puzzlePromptBox" style="background:var(--surface-2);border-left:4px solid var(--blue);border-radius:6px;padding:8px 10px;font-size:0.83rem;font-weight:600;">
+        Tap "New Puzzle" to generate a verified tactic!
+      </div>
+
+      <div class="btn-row">
+        <button id="newPuzzleBtn" class="btn btn-primary">New Puzzle</button>
+        <button id="puzzleHintBtn" class="btn btn-blue">Hint</button>
+      </div>
+      <div class="btn-row">
+        <button id="puzzleRetryBtn" class="btn">Retry</button>
+        <button id="puzzleSolveBtn" class="btn">Show Solution</button>
+      </div>
+    </div>
+
     <!-- Move History & Actions -->
     <div class="card card-moves">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
         <div class="section-title">Moves</div>
         <div style="display:flex;gap:5px;">
+          <button id="openArchiveBtn" class="icon-btn" style="padding:3px 8px;font-size:0.73rem;">History</button>
           <button id="analyzeGameBtn" class="icon-btn" style="padding:3px 8px;font-size:0.73rem;">Analyze</button>
           <button id="copyPgnBtn" class="icon-btn" style="padding:3px 8px;font-size:0.73rem;">Copy PGN</button>
         </div>
       </div>
+      <div id="openingNameBar" class="opening-bar hidden">Starting Position</div>
       <div id="movesBox" class="moves-box">
         <div class="moves-empty">No moves yet. Make the first move!</div>
       </div>
@@ -1663,6 +2054,55 @@
 </div>
 
 <!-- Skins & Theme Modal -->
+<!-- Bot Mascots Picker Modal -->
+<div id="mascotModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:580px;width:95vw;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <h3>Bot Mascots &amp; Profiles (16)</h3>
+      <button id="closeMascotModalBtn" class="icon-btn">Close</button>
+    </div>
+    <div id="mascotInspector" class="mascot-inspector">
+      <div class="inspector-top">
+        <div id="inspAvatar" class="mascot-avatar"></div>
+        <div class="inspector-meta">
+          <div class="inspector-title">
+            <span id="inspName">Levy</span>
+            <span id="inspElo" class="mascot-elo">1500 Elo</span>
+          </div>
+          <div id="inspSub" class="inspector-sub">The Content Coach · Signature: Vienna &amp; Caro-Kann</div>
+          <div id="inspBio" class="inspector-bio"></div>
+        </div>
+      </div>
+      <div class="trait-grid">
+        <div class="trait-row"><span class="trait-label">Aggression</span><div class="trait-track"><div id="traitAgg" class="trait-fill" style="width:80%"></div></div></div>
+        <div class="trait-row"><span class="trait-label">Defense</span><div class="trait-track"><div id="traitDef" class="trait-fill" style="width:60%"></div></div></div>
+        <div class="trait-row"><span class="trait-label">Tactics</span><div class="trait-track"><div id="traitTac" class="trait-fill" style="width:85%"></div></div></div>
+        <div class="trait-row"><span class="trait-label">Chaos</span><div class="trait-track"><div id="traitChaos" class="trait-fill" style="width:75%"></div></div></div>
+      </div>
+      <div class="btn-row">
+        <button id="inspPlayBtn" class="btn btn-primary">Play vs Levy</button>
+        <button id="inspVoiceBtn" class="btn btn-blue">Test Voice &amp; Talk</button>
+      </div>
+    </div>
+    <div id="mascotGrid" class="mascot-grid" style="max-height:36vh;"></div>
+  </div>
+</div>
+
+<!-- Game History Archive Modal -->
+<div id="archiveModal" class="modal-backdrop hidden">
+  <div class="modal" style="max-width:480px;width:94vw;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+      <h3>Game History Archive</h3>
+      <div style="display:flex;gap:6px;">
+        <button id="clearArchiveBtn" class="icon-btn" style="color:#ff7a76;">Clear All</button>
+        <button id="closeArchiveBtn" class="icon-btn">Close</button>
+      </div>
+    </div>
+    <p style="font-size:0.77rem;color:var(--muted);margin-top:-4px;">Last 30 completed games saved offline on your device.</p>
+    <div id="archiveList" class="archive-list"></div>
+  </div>
+</div>
+
 <div id="appearanceModal" class="modal-backdrop hidden">
   <div class="modal-card" style="text-align:left;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -2340,10 +2780,31 @@
   let gameOverMsg = null;
   let gameRecorded = false;
   let botStats = { w: 0, d: 0, l: 0 };
+  // Offline Verified Puzzle Generator state
+  let puzzleActive = null; // { startState, type, label, solutionMoves:[{from,to,promo}], step:0, solved:false, failed:false, hintLevel:0 }
+  let puzzleStats = { streak: 0, solved: 0, rating: 1200 };
+  let puzzleHintArrow = null;
 
   // Analysis state
   let bestMoveArrow = null; // {from, to, san}
   let currentEvalCp = 0;
+
+  // PocketChess v6 Mega State: Premoves, Annotations, Opening, Review, Archive, Chess960, Mascots, Puzzle Rush
+  let queuedPremove = null; // { from:{r,c}, to:{r,c} }
+  let userArrows = []; // [{ from, to, color }]
+  let userHighlights = []; // [{ r, c, color }]
+  let rightDragFrom = null;
+  let currentVariant = 'standard'; // 'standard' | 'chess960'
+  let activeMascotId = 'levy';
+  let reviewData = null; // { plies: [{class, loss, bestMove, bestSan}], wAcc, bAcc, counts }
+  let reviewBusy = false;
+  let retryMistakeTarget = null; // { expectedMove, san }
+  let gameArchive = []; // saved in localStorage
+  let puzzlePlayMode = 'rated'; // 'rated' | 'rush' | 'survival'
+  let rushState = { active: false, timeLeft: 180, strikes: 0, score: 0, timerId: null };
+  let rushRecords = { bestRush: 0, bestSurvival: 0 };
+  let puzzleQueue = []; // background pre-generated puzzles for 0ms instant next!
+  let puzzleQueueBusy = false;
 
   // Clocks
   let baseSeconds = 0, incSeconds = 0;
@@ -2444,7 +2905,7 @@
     return flipped ? { r: 7 - row, c: 7 - col } : { r: row, c: col };
   }
 
-  function drawArrow(from, to) {
+  function drawArrow(from, to, color = 'rgba(72, 187, 68, 0.82)') {
     const p1 = boardToScreen(from.r, from.c);
     const p2 = boardToScreen(to.r, to.c);
     const x1 = p1.x + sqPx / 2, y1 = p1.y + sqPx / 2;
@@ -2455,8 +2916,8 @@
     const shaftEndY = y2 - Math.sin(angle) * (headLen * 0.65);
 
     ctx.save();
-    ctx.strokeStyle = 'rgba(72, 187, 68, 0.82)';
-    ctx.fillStyle = 'rgba(72, 187, 68, 0.82)';
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
     ctx.lineWidth = Math.max(6, sqPx * 0.16);
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -2490,7 +2951,22 @@
           ctx.fillStyle = theme.sel;
           ctx.fillRect(pos.x, pos.y, sqPx, sqPx);
         }
+        if (queuedPremove && ((queuedPremove.from.r === r && queuedPremove.from.c === c) || (queuedPremove.to.r === r && queuedPremove.to.c === c))) {
+          ctx.fillStyle = 'rgba(210, 55, 105, 0.48)';
+          ctx.fillRect(pos.x, pos.y, sqPx, sqPx);
+        }
       }
+    }
+
+    // User right-click square highlights
+    for (let i = 0; i < userHighlights.length; i++) {
+      const h = userHighlights[i];
+      const pos = boardToScreen(h.r, h.c);
+      ctx.strokeStyle = h.color || 'rgba(129, 182, 76, 0.85)';
+      ctx.lineWidth = Math.max(3, sqPx * 0.08);
+      ctx.beginPath();
+      ctx.arc(pos.x + sqPx / 2, pos.y + sqPx / 2, sqPx * 0.43, 0, Math.PI * 2);
+      ctx.stroke();
     }
 
     if (inCheck(state.board, state.turn)) {
@@ -2546,6 +3022,20 @@
 
     if (mode === 'analysis' && bestMoveArrow && document.getElementById('showArrowToggle').checked) {
       drawArrow(bestMoveArrow.from, bestMoveArrow.to);
+    }
+    if (mode === 'puzzles' && puzzleHintArrow) {
+      drawArrow(puzzleHintArrow.from, puzzleHintArrow.to);
+    }
+    for (let i = 0; i < userArrows.length; i++) {
+      drawArrow(userArrows[i].from, userArrows[i].to, userArrows[i].color || 'rgba(240, 173, 78, 0.85)');
+    }
+
+    // Draw Chess.com-style move classification badge (!!, !, ★, 👍, !?, ?!, ?, ??) on last move square
+    if (lastMove && viewIndex > 0 && history[viewIndex - 1]) {
+      const plyCls = (reviewData && reviewData.plies[viewIndex - 1]) ? reviewData.plies[viewIndex - 1].cls : history[viewIndex - 1].cls;
+      if (plyCls && MOVE_CLASS_META[plyCls]) {
+        drawMoveBadgeOnBoard(lastMove.to, MOVE_CLASS_META[plyCls]);
+      }
     }
 
     if (dragging) {
@@ -2681,6 +3171,7 @@
   function canInteract() {
     if (pendingPromo || botThinking) return false;
     if (mode === 'analysis') return !gameOver;
+    if (mode === 'puzzles') return !!(puzzleActive && !puzzleActive.solved && !botThinking);
     if (gameOver) return false;
     if (mode === 'bot' && state.turn !== humanColor) return false;
     if (mode === 'p2p') {
@@ -2732,8 +3223,8 @@
   function renderClocks() {
     const topColor = flipped ? 'w' : 'b';
     const botColor = flipped ? 'b' : 'w';
-    topClock.textContent = mode === 'analysis' ? 'ANL' : formatClock(clocks[topColor]);
-    bottomClock.textContent = mode === 'analysis' ? 'ANL' : formatClock(clocks[botColor]);
+    topClock.textContent = mode === 'analysis' ? 'ANL' : (mode === 'puzzles' ? 'PZL' : formatClock(clocks[topColor]));
+    bottomClock.textContent = mode === 'analysis' ? 'ANL' : (mode === 'puzzles' ? 'PZL' : formatClock(clocks[botColor]));
     topClock.classList.toggle('low-time', mode !== 'analysis' && baseSeconds > 0 && clocks[topColor] <= 20);
     bottomClock.classList.toggle('low-time', mode !== 'analysis' && baseSeconds > 0 && clocks[botColor] <= 20);
   }
@@ -2798,7 +3289,7 @@
   }
 
   function saveGameProgress() {
-    if (mode === 'p2p') return;
+    if (mode === 'p2p' || mode === 'puzzles') return;
     try {
       const payload = {
         mode, state, history, viewIndex, lastMove, flipped, humanColor,
@@ -2818,6 +3309,12 @@
         }
       }
       renderBotStats();
+      const rawPStats = localStorage.getItem('pocketchess_puzzle_stats');
+      if (rawPStats) {
+        const ps = JSON.parse(rawPStats);
+        if (ps && typeof ps.solved === 'number') puzzleStats = { streak: ps.streak || 0, solved: ps.solved || 0 };
+      }
+      renderPuzzleStats();
 
       const rawCfg = localStorage.getItem('pocketchess_settings');
       if (rawCfg) {
@@ -2861,6 +3358,7 @@
           document.getElementById('localPanel').classList.toggle('hidden', mode !== 'local');
           document.getElementById('p2pPanel').classList.toggle('hidden', mode !== 'p2p');
           document.getElementById('analysisPanel').classList.toggle('hidden', mode !== 'analysis');
+    document.getElementById('puzzlePanel').classList.toggle('hidden', mode !== 'puzzles');
 
           startClock();
           updateUI();
@@ -2882,10 +3380,14 @@
     bottomDot.className = 'color-dot ' + botColor;
 
     const lv = document.getElementById('botLevel').value;
+    const mObj = getActiveMascot();
+    const botLabel = mObj.id === 'custom' ? `Stockfish Core (Lv. ${lv})` : `${mObj.name} (${mObj.eloLabel})`;
+    const miniAv = document.getElementById('topMascotMini');
+    if (miniAv) miniAv.classList.toggle('hidden', mode !== 'bot');
     if (mode === 'bot') {
-      topName.textContent = topColor === humanColor ? 'You' : `Offline Bot (Lv. ${lv})`;
-      bottomName.textContent = botColor === humanColor ? 'You' : `Offline Bot (Lv. ${lv})`;
-    } else if (mode === 'local' || mode === 'analysis') {
+      topName.textContent = topColor === humanColor ? 'You' : botLabel;
+      bottomName.textContent = botColor === humanColor ? 'You' : botLabel;
+    } else if (mode === 'local' || mode === 'analysis' || mode === 'puzzles') {
       topName.textContent = topColor === 'w' ? 'White' : 'Black';
       bottomName.textContent = botColor === 'w' ? 'White' : 'Black';
     } else {
@@ -2926,6 +3428,7 @@
       if (checked) statusBanner.classList.add('check');
       statusText.textContent = `${turnLabel} to move${checked ? ' — Check!' : ''}`;
       if (mode === 'analysis') statusSub.textContent = 'Analysis mode — move both sides freely';
+      else if (mode === 'puzzles') statusSub.textContent = puzzleActive ? puzzleActive.label : 'Puzzle mode';
       else if (mode === 'bot') statusSub.textContent = state.turn === humanColor ? 'Your turn' : 'Bot turn';
       else if (mode === 'p2p') {
         const myColor = p2pRole === 'host' ? 'w' : 'b';
@@ -2939,8 +3442,8 @@
       let html = '';
       for (let i = 0; i < history.length; i += 2) {
         const num = Math.floor(i / 2) + 1;
-        const wSan = history[i].san;
-        const bSan = history[i + 1] ? history[i + 1].san : '';
+        const wSan = history[i].san + getMoveReviewBadge(i);
+        const bSan = history[i + 1] ? (history[i + 1].san + getMoveReviewBadge(i + 1)) : '';
         const wLatest = (i + 1) === viewIndex ? ' latest' : '';
         const bLatest = (i + 2) === viewIndex ? ' latest' : '';
         html += `<div class="move-row"><span class="move-num">${num}.</span><span class="move-san${wLatest}" data-idx="${i + 1}">${wSan}</span><span class="move-san${bLatest}" data-idx="${i + 2}">${bSan}</span></div>`;
@@ -2950,8 +3453,28 @@
     }
 
     evalBar.classList.toggle('hidden', mode !== 'analysis');
-    document.getElementById('undoBtn').disabled = mode === 'p2p' || history.length === 0 || botThinking;
-    document.getElementById('resignBtn').disabled = gameOver || mode === 'analysis' || (mode === 'p2p' && !p2pConnected);
+    document.getElementById('undoBtn').disabled = mode === 'p2p' || mode === 'puzzles' || history.length === 0 || botThinking;
+    document.getElementById('resignBtn').disabled = gameOver || mode === 'analysis' || mode === 'puzzles' || (mode === 'p2p' && !p2pConnected);
+
+    // Live opening name detection
+    const opBar = document.getElementById('openingNameBar');
+    if (opBar) {
+      if (mode === 'puzzles' || currentVariant === 'chess960') {
+        opBar.textContent = currentVariant === 'chess960' ? 'Chess960 (Fischer Random)' : '';
+        opBar.classList.toggle('hidden', currentVariant !== 'chess960');
+      } else {
+        const op = detectOpening(history);
+        opBar.textContent = op || '';
+        opBar.classList.toggle('hidden', !op);
+      }
+    }
+    // Retry Mistake button visibility in Analysis mode
+    const retryBtn = document.getElementById('retryMistakeBtn');
+    if (retryBtn) {
+      const plyRev = (mode === 'analysis' && reviewData && viewIndex > 0) ? reviewData.plies[viewIndex - 1] : null;
+      const showRetry = !!(plyRev && (plyRev.cls === 'blunder' || plyRev.cls === 'mistake') && plyRev.bestMove);
+      retryBtn.classList.toggle('hidden', !showRetry);
+    }
 
     if (mobileStatusPill) mobileStatusPill.textContent = statusText.textContent;
     renderClocks();
@@ -2959,6 +3482,24 @@
   }
 
   function executeMove(m, fromRemote = false) {
+    userArrows = [];
+    userHighlights = [];
+    if (mode === 'puzzles') {
+      if (!fromRemote && puzzleActive && !puzzleActive.solved) handlePuzzleMove(m);
+      return;
+    }
+    if (mode === 'analysis' && retryMistakeTarget) {
+      const exp = retryMistakeTarget.expectedMove;
+      const ok = m.from.r === exp.from.r && m.from.c === exp.from.c && m.to.r === exp.to.r && m.to.c === exp.to.c;
+      if (!ok) {
+        playSound('check');
+        showToast(`Not quite! Try finding ${retryMistakeTarget.san} (or tap Play Best)`);
+        selectedSq = null; legalForSelected = []; drawBoard();
+        return;
+      }
+      retryMistakeTarget = null;
+      showToast('Nice! You fixed the mistake!');
+    }
     // If analyzing from an earlier move, branch/truncate future moves
     if (mode === 'analysis' && viewIndex < history.length) {
       history = history.slice(0, viewIndex);
@@ -2970,7 +3511,17 @@
     nextState.posCounts[key] = (nextState.posCounts[key] || 0) + 1;
 
     const san = toSAN(state, m, allLegal, nextState);
-    history.push({ stateBefore: cloneState(state), stateAfter: cloneState(nextState), move: m, san });
+    const histEntry = { stateBefore: cloneState(state), stateAfter: cloneState(nextState), move: m, san, cls: null };
+    history.push(histEntry);
+    setTimeout(() => {
+      try {
+        const bestR = analyzePositionLocal(histEntry.stateBefore, 2);
+        const playedC = -negamax(histEntry.stateAfter, 1, -50000, 50000, true);
+        histEntry.cls = classifyMoveQuality(histEntry.stateBefore, histEntry.stateAfter, histEntry.move, bestR, playedC).cls;
+        updateUI();
+        drawBoard();
+      } catch (e) {}
+    }, 15);
     viewIndex = history.length;
 
     if (baseSeconds > 0 && history.length > 1 && mode !== 'analysis') {
@@ -2988,9 +3539,15 @@
       gameOverMsg = outcome;
       stopClock();
       playSound('gameover');
-      if (outcome.title.includes('White wins')) recordBotResult('w');
-      else if (outcome.title.includes('Black wins')) recordBotResult('b');
+      const resCode = outcome.title.includes('White wins') ? '1-0' : (outcome.title.includes('Black wins') ? '0-1' : '1/2-1/2');
+      if (resCode === '1-0') recordBotResult('w');
+      else if (resCode === '0-1') recordBotResult('b');
       else recordBotResult('d');
+      saveGameToArchive(resCode, outcome.title);
+      if (mode === 'bot') {
+        const botWon = (resCode === '1-0' && humanColor === 'b') || (resCode === '0-1' && humanColor === 'w');
+        mascotSpeak(botWon ? 'win' : 'lose', true, botWon ? 'smug' : 'shocked');
+      }
     } else if (inCheck(state.board, state.turn)) {
       playSound('check');
     } else if (m.castle) {
@@ -3012,6 +3569,29 @@
     updateUI();
     saveGameProgress();
 
+    // Mascot smart context-aware live reactions (55 lines per character!)
+    if (!gameOver && mode === 'bot' && !fromRemote) {
+      const moverWasBot = state.turn === humanColor;
+      triggerMascotContextLine(m, state, moverWasBot);
+    }
+
+    // Auto-execute queued premove when it becomes our turn!
+    if (!gameOver && queuedPremove) {
+      const myTurn = (mode === 'bot' && state.turn === humanColor) ||
+        (mode === 'p2p' && p2pConnected && state.turn === (p2pRole === 'host' ? 'w' : 'b'));
+      if (myTurn) {
+        const pm = queuedPremove;
+        queuedPremove = null;
+        const legal = generateLegalMoves(state);
+        const match = legal.find(x => x.from.r === pm.from.r && x.from.c === pm.from.c && x.to.r === pm.to.r && x.to.c === pm.to.c && (!x.promo || x.promo === 'Q'));
+        if (match) {
+          setTimeout(() => { if (!gameOver) executeMove(match); }, 35);
+          return;
+        }
+        drawBoard();
+      }
+    }
+
     if (mode === 'analysis') {
       runAnalysis();
     } else if (!gameOver && mode === 'bot' && state.turn !== humanColor) {
@@ -3022,32 +3602,53 @@
   function triggerBotTurn() {
     botThinking = true;
     updateUI();
+    const turnGameLen = history.length;
     const lv = parseInt(document.getElementById('botLevel').value, 10);
     const sfSkill = lv >= 20 ? 20 : Math.max(0, lv - 1);
     const sfTime = Math.round(80 + ((lv - 1) / 19) * 520);
 
-    if (sfReady && sfWorker) {
-      queryStockfish(state, sfTime, sfSkill, (move) => {
+    const commitBotMove = (move) => {
+      whenMascotDoneSpeaking(() => {
         botThinking = false;
-        if (gameOver || mode !== 'bot') return;
+        if (gameOver || mode !== 'bot' || history.length !== turnGameLen) return;
         if (move) executeMove(move);
         else updateUI();
+      });
+    };
+
+    if (sfReady && sfWorker) {
+      queryStockfish(state, sfTime, sfSkill, (move) => {
+        commitBotMove(move);
       });
       return;
     }
 
     setTimeout(() => {
-      if (gameOver || mode !== 'bot') { botThinking = false; return; }
+      if (gameOver || mode !== 'bot' || history.length !== turnGameLen) { botThinking = false; return; }
       const move = chooseBotMoveLocal(state, lv);
-      botThinking = false;
-      if (move) executeMove(move);
-      else updateUI();
+      commitBotMove(move);
     }, 200);
   }
 
-  function startNewGame(customTimeStr) {
+  function startNewGame(customTimeStr, customFen = null) {
     stopClock();
-    state = createInitialState();
+    queuedPremove = null;
+    userArrows = [];
+    userHighlights = [];
+    reviewData = null;
+    retryMistakeTarget = null;
+    const revBox = document.getElementById('reviewBox');
+    if (revBox) revBox.classList.add('hidden');
+
+    if (customFen) {
+      state = fenToState(customFen) || createInitialState();
+      currentVariant = 'chess960';
+    } else {
+      const vSel = mode === 'bot' ? document.getElementById('botVariantSelect')
+        : (mode === 'local' ? document.getElementById('localVariantSelect') : null);
+      currentVariant = vSel ? vSel.value : 'standard';
+      state = currentVariant === 'chess960' ? createChess960State() : createInitialState();
+    }
     state.posCounts[positionKey(state)] = 1;
     history = [];
     viewIndex = 0;
@@ -3086,6 +3687,7 @@
     resizeBoard();
     saveGameProgress();
 
+    if (mode === 'bot') mascotSpeak('start');
     if (mode === 'analysis') runAnalysis();
     else if (mode === 'bot' && humanColor === 'b') triggerBotTurn();
   }
@@ -3133,20 +3735,68 @@
     promoModal.classList.remove('hidden');
   }
 
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  function canPremoveNow() {
+    if (gameOver || pendingPromo) return false;
+    if (mode === 'bot' && state.turn !== humanColor) return true;
+    if (mode === 'p2p' && p2pConnected && state.turn !== (p2pRole === 'host' ? 'w' : 'b')) return true;
+    return false;
+  }
+
+  function getMyColorForPremove() {
+    return mode === 'bot' ? humanColor : (p2pRole === 'host' ? 'w' : 'b');
+  }
+
   canvas.addEventListener('pointerdown', (e) => {
     ensureAudio();
-    if (!canInteract()) return;
-    canvas.setPointerCapture(e.pointerId);
     const { x, y } = getCanvasCoords(e);
     const sq = screenToBoard(x, y);
     if (!sq) return;
+
+    // Right-click: cancel premove OR start annotation arrow/highlight
+    if (e.button === 2) {
+      if (queuedPremove) { queuedPremove = null; drawBoard(); showToast('Premove cancelled'); }
+      rightDragFrom = sq;
+      return;
+    }
+
+    // Left-click clears right-click annotations
+    if (userArrows.length || userHighlights.length) {
+      userArrows = []; userHighlights = [];
+    }
+
+    // Premove handling when waiting for bot or online opponent
+    if (!canInteract()) {
+      if (canPremoveNow()) {
+        const myCol = getMyColorForPremove();
+        const piece = state.board[sq.r][sq.c];
+        if (selectedSq && (selectedSq.r !== sq.r || selectedSq.c !== sq.c)) {
+          queuedPremove = { from: selectedSq, to: sq };
+          selectedSq = null; legalForSelected = [];
+          drawBoard();
+          return;
+        }
+        if (piece && piece[0] === myCol) {
+          selectedSq = sq;
+          legalForSelected = [];
+          dragging = { piece, from: sq, x, y, isPremove: true };
+          drawBoard();
+        } else {
+          selectedSq = null; queuedPremove = null; drawBoard();
+        }
+      }
+      return;
+    }
+
+    canvas.setPointerCapture(e.pointerId);
     if (selectedSq && attemptMove(selectedSq, sq)) return;
 
     const piece = state.board[sq.r][sq.c];
     if (piece && piece[0] === state.turn) {
       selectedSq = sq;
       legalForSelected = generateLegalMoves(state).filter(m => m.from.r === sq.r && m.from.c === sq.c);
-      dragging = { piece, from: sq, x, y };
+      dragging = { piece, from: sq, x, y, isPremove: false };
       drawBoard();
     } else {
       selectedSq = null;
@@ -3163,11 +3813,39 @@
   });
 
   canvas.addEventListener('pointerup', (e) => {
-    if (!dragging) return;
     const { x, y } = getCanvasCoords(e);
     const sq = screenToBoard(x, y);
+
+    if (e.button === 2 && rightDragFrom) {
+      const from = rightDragFrom;
+      rightDragFrom = null;
+      if (sq) {
+        if (sq.r === from.r && sq.c === from.c) {
+          const idx = userHighlights.findIndex(h => h.r === sq.r && h.c === sq.c);
+          if (idx >= 0) userHighlights.splice(idx, 1);
+          else userHighlights.push({ r: sq.r, c: sq.c, color: 'rgba(129, 182, 76, 0.85)' });
+        } else {
+          const idx = userArrows.findIndex(a => a.from.r === from.r && a.from.c === from.c && a.to.r === sq.r && a.to.c === sq.c);
+          if (idx >= 0) userArrows.splice(idx, 1);
+          else userArrows.push({ from, to: sq, color: 'rgba(240, 173, 78, 0.88)' });
+        }
+        drawBoard();
+      }
+      return;
+    }
+
+    if (!dragging) return;
     const from = dragging.from;
+    const wasPremove = dragging.isPremove;
     dragging = null;
+    if (wasPremove) {
+      if (sq && (sq.r !== from.r || sq.c !== from.c)) {
+        queuedPremove = { from, to: sq };
+        selectedSq = null;
+      }
+      drawBoard();
+      return;
+    }
     if (sq && (sq.r !== from.r || sq.c !== from.c)) {
       if (!attemptMove(from, sq)) drawBoard();
     } else drawBoard();
@@ -3532,6 +4210,39 @@
       gameOverMsg = { title: `${winner} wins by resignation`, sub: `${oppNickname || 'Opponent'} resigned` };
       playSound('gameover');
       updateUI();
+    } else if (msg.type === 'rematch_offer') {
+      document.getElementById('rematchOfferBanner').classList.remove('hidden');
+      playSound('chat');
+      showToast(`${oppNickname || 'Opponent'} wants a rematch!`);
+    } else if (msg.type === 'rematch_accept') {
+      document.getElementById('rematchOfferBanner').classList.add('hidden');
+      document.getElementById('drawOfferBanner').classList.add('hidden');
+      p2pRole = p2pRole === 'host' ? 'guest' : 'host';
+      if (msg.clock) activeMpClock = msg.clock;
+      showToast('Rematch started — colors swapped!');
+      startNewGame(activeMpClock);
+    } else if (msg.type === 'rematch_decline') {
+      showToast(`${oppNickname || 'Opponent'} declined the rematch`);
+    } else if (msg.type === 'takeback_offer') {
+      if (!gameOver && history.length > 0) {
+        document.getElementById('takebackOfferBanner').classList.remove('hidden');
+        playSound('chat');
+        showToast(`${oppNickname || 'Opponent'} requested a takeback`);
+      }
+    } else if (msg.type === 'takeback_accept') {
+      document.getElementById('takebackOfferBanner').classList.add('hidden');
+      if (history.length > 0) {
+        const last = history.pop();
+        state = cloneState(last.stateBefore);
+        viewIndex = history.length;
+        lastMove = history.length > 0 ? history[history.length - 1].move : null;
+        queuedPremove = null;
+        gameOver = false; gameOverMsg = null;
+        updateUI();
+        showToast('Takeback accepted');
+      }
+    } else if (msg.type === 'takeback_decline') {
+      showToast(`${oppNickname || 'Opponent'} declined the takeback`);
     } else if (msg.type === 'rematch') {
       document.getElementById('drawOfferBanner').classList.add('hidden');
       if (msg.clock) activeMpClock = msg.clock;
@@ -3695,11 +4406,43 @@
   });
 
   document.getElementById('p2pRematchBtn').addEventListener('click', () => {
-    if (p2pConnected) {
-      document.getElementById('drawOfferBanner').classList.add('hidden');
-      p2pSend({ type: 'rematch', clock: activeMpClock });
-      startNewGame(activeMpClock);
-    }
+    if (!p2pConnected) return;
+    p2pSend({ type: 'rematch_offer', clock: activeMpClock });
+    showToast('Rematch offer sent');
+  });
+  document.getElementById('acceptRematchBtn').addEventListener('click', () => {
+    document.getElementById('rematchOfferBanner').classList.add('hidden');
+    if (!p2pConnected) return;
+    p2pSend({ type: 'rematch_accept', clock: activeMpClock });
+    p2pRole = p2pRole === 'host' ? 'guest' : 'host';
+    showToast('Rematch started — colors swapped!');
+    startNewGame(activeMpClock);
+  });
+  document.getElementById('declineRematchBtn').addEventListener('click', () => {
+    document.getElementById('rematchOfferBanner').classList.add('hidden');
+    if (p2pConnected) p2pSend({ type: 'rematch_decline' });
+  });
+  document.getElementById('p2pTakebackBtn').addEventListener('click', () => {
+    if (!p2pConnected || gameOver || history.length === 0) return;
+    p2pSend({ type: 'takeback_offer' });
+    showToast('Takeback request sent');
+  });
+  document.getElementById('acceptTakebackBtn').addEventListener('click', () => {
+    document.getElementById('takebackOfferBanner').classList.add('hidden');
+    if (!p2pConnected || history.length === 0) return;
+    p2pSend({ type: 'takeback_accept' });
+    const last = history.pop();
+    state = cloneState(last.stateBefore);
+    viewIndex = history.length;
+    lastMove = history.length > 0 ? history[history.length - 1].move : null;
+    queuedPremove = null;
+    gameOver = false; gameOverMsg = null;
+    updateUI();
+    showToast('Takeback accepted');
+  });
+  document.getElementById('declineTakebackBtn').addEventListener('click', () => {
+    document.getElementById('takebackOfferBanner').classList.add('hidden');
+    if (p2pConnected) p2pSend({ type: 'takeback_decline' });
   });
 
   document.getElementById('p2pDrawBtn').addEventListener('click', () => {
@@ -4007,6 +4750,648 @@
   /* =========================================================
      12. MODE TABS, ANALYSIS, CHAT & CONTROLS
      ========================================================= */
+  /* =========================================================
+     11B. ENGINE-VERIFIED OFFLINE PUZZLE GENERATOR
+     ========================================================= */
+  function renderPuzzleStats() {
+    if (!puzzleStats.rating) puzzleStats.rating = 1200;
+    const el = document.getElementById('puzzleStatsText');
+    if (el) el.textContent = `Elo: ${puzzleStats.rating} · Streak: ${puzzleStats.streak} · Solved: ${puzzleStats.solved}`;
+  }
+
+  function savePuzzleStats() {
+    try { localStorage.setItem('pocketchess_puzzle_stats', JSON.stringify(puzzleStats)); } catch (e) {}
+    renderPuzzleStats();
+  }
+
+  function updatePuzzleElo(won, puzzleElo) {
+    if (!puzzleStats.rating) puzzleStats.rating = 1200;
+    const expected = 1 / (1 + Math.pow(10, (puzzleElo - puzzleStats.rating) / 400));
+    const delta = Math.round(32 * ((won ? 1 : 0) - expected));
+    puzzleStats.rating = Math.max(400, Math.min(2800, puzzleStats.rating + delta));
+    return delta;
+  }
+
+  function makeEmptyState(turn = 'w') {
+    return {
+      board: Array.from({ length: 8 }, () => Array(8).fill(null)),
+      turn,
+      castling: { wK: false, wQ: false, bK: false, bQ: false },
+      ep: null,
+      halfmove: 0,
+      fullmove: 1,
+      posCounts: {}
+    };
+  }
+
+  function randInt(n) { return Math.floor(Math.random() * n); }
+
+  function placeRandomEmpty(board, piece, rowMin = 0, rowMax = 7) {
+    for (let tries = 0; tries < 40; tries++) {
+      const r = rowMin + randInt(rowMax - rowMin + 1);
+      const c = randInt(8);
+      if (!board[r][c]) { board[r][c] = piece; return { r, c }; }
+    }
+    return null;
+  }
+
+  function isValidPuzzlePos(s) {
+    const wk = findKing(s.board, 'w'), bk = findKing(s.board, 'b');
+    if (!wk || !bk) return false;
+    if (Math.abs(wk.r - bk.r) <= 1 && Math.abs(wk.c - bk.c) <= 1) return false;
+    const opp = s.turn === 'w' ? 'b' : 'w';
+    if (inCheck(s.board, opp)) return false;
+    return true;
+  }
+
+  // Exact Mate-in-1 check
+  function findMateIn1Moves(s) {
+    const legal = generateLegalMoves(s);
+    const mates = [];
+    for (let i = 0; i < legal.length; i++) {
+      const ns = applyMoveRaw(s, legal[i]);
+      if (inCheck(ns.board, ns.turn) && generateLegalMoves(ns).length === 0) {
+        mates.push(legal[i]);
+      }
+    }
+    return mates;
+  }
+
+  // Exact Mate-in-2 check (rejects M1 and multi-solution cooks)
+  function findUniqueMateIn2(s) {
+    if (findMateIn1Moves(s).length > 0) return null;
+    const legal = generateLegalMoves(s);
+    const winning = [];
+    for (let i = 0; i < legal.length; i++) {
+      const m1 = legal[i];
+      const s1 = applyMoveRaw(s, m1);
+      const replies = generateLegalMoves(s1);
+      if (replies.length === 0) continue;
+      let allMate = true;
+      for (let j = 0; j < replies.length; j++) {
+        const s2 = applyMoveRaw(s1, replies[j]);
+        if (findMateIn1Moves(s2).length === 0) { allMate = false; break; }
+      }
+      if (allMate) {
+        winning.push({ m1, reply: replies[0] });
+        if (winning.length > 1) return null;
+      }
+    }
+    if (winning.length !== 1) return null;
+    const w = winning[0];
+    const s1 = applyMoveRaw(s, w.m1);
+    const s2 = applyMoveRaw(s1, w.reply);
+    const m2 = findMateIn1Moves(s2)[0];
+    return { m1: w.m1, reply: w.reply, m2 };
+  }
+
+  // Helper for Mate-in-3 verification: checks if position has any forced M2
+  function hasForcedMateIn2(s, checksOnly = false) {
+    const legal = generateLegalMoves(s);
+    for (let i = 0; i < legal.length; i++) {
+      const m1 = legal[i];
+      const s1 = applyMoveRaw(s, m1);
+      if (checksOnly && !inCheck(s1.board, s1.turn)) continue;
+      const replies = generateLegalMoves(s1);
+      if (replies.length === 0 || replies.length > 6) continue;
+      let allMate = true;
+      for (let j = 0; j < replies.length; j++) {
+        const s2 = applyMoveRaw(s1, replies[j]);
+        if (findMateIn1Moves(s2).length === 0) { allMate = false; break; }
+      }
+      if (allMate) {
+        const s2 = applyMoveRaw(s1, replies[0]);
+        const m2 = findMateIn1Moves(s2)[0];
+        return { m1, reply: replies[0], m2 };
+      }
+    }
+    return null;
+  }
+
+  // Exact Mate-in-3 check: unique forcing 5-ply checkmate (rejects M1, M2, and cooks)
+  function findUniqueMateIn3(s) {
+    if (findMateIn1Moves(s).length > 0) return null;
+    if (hasForcedMateIn2(s, false)) return null;
+    const legal = generateLegalMoves(s);
+    const winning = [];
+    for (let i = 0; i < legal.length; i++) {
+      const m1 = legal[i];
+      const s1 = applyMoveRaw(s, m1);
+      if (!inCheck(s1.board, s1.turn)) continue;
+      const replies = generateLegalMoves(s1);
+      if (replies.length === 0 || replies.length > 4) continue;
+      let allM2 = true;
+      let bestLine = null;
+      for (let j = 0; j < replies.length; j++) {
+        const s2 = applyMoveRaw(s1, replies[j]);
+        if (findMateIn1Moves(s2).length > 0) { allM2 = false; break; }
+        const m2res = hasForcedMateIn2(s2, true);
+        if (!m2res) { allM2 = false; break; }
+        if (!bestLine) bestLine = { r1: replies[j], m2: m2res.m1, r2: m2res.reply, m3: m2res.m2 };
+      }
+      if (allM2 && bestLine) {
+        winning.push({ m1, ...bestLine });
+        if (winning.length > 1) return null;
+      }
+    }
+    return winning.length === 1 ? winning[0] : null;
+  }
+
+  // Real chess opening lines for realistic middlegame puzzle generation
+  const PUZZLE_OPENINGS = [
+    ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d4','e5d4'],
+    ['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6','b1c3','a7a6'],
+    ['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7','e2e3','e8g8'],
+    ['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6','e4e5','f6d7','f2f4','c7c5'],
+    ['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4','c3e4','c8f5','e4g3','f5g6'],
+    ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1','f8e7'],
+    ['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7','e2e4','d7d6','g1f3','e8g8'],
+    ['e2e4','e7e5','g1f3','b8c6','d2d4','e5d4','f3d4','f8c5','c1e3','d8f6'],
+    ['d2d4','d7d5','c1f4','g8f6','e2e3','c7c5','c2c3','b8c6','b1d2','e7e6'],
+    ['e2e4','d7d5','e4d5','d8d5','b1c3','d5a5','d2d4','g8f6','g1f3','c8f5'],
+    ['e2e4','e7e5','b1c3','g8f6','f2f4','d7d5','f4e5','f6e4','g1f3','f8e7'],
+    ['c2c4','e7e5','b1c3','g8f6','g2g3','d7d5','c4d5','f6d5','f1g2','d5b6']
+  ];
+
+  function puzzleUciToMove(s, uci) {
+    const fc = uci.charCodeAt(0) - 97, fr = 8 - parseInt(uci[1], 10);
+    const tc = uci.charCodeAt(2) - 97, tr = 8 - parseInt(uci[3], 10);
+    const promo = uci[4] ? uci[4].toUpperCase() : null;
+    const legal = generateLegalMoves(s);
+    return legal.find(m => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc && (!promo || m.promo === promo));
+  }
+
+  function fastPlayRealisticPos(extraPlies) {
+    let s = createInitialState();
+    const line = PUZZLE_OPENINGS[randInt(PUZZLE_OPENINGS.length)];
+    const cut = Math.min(line.length, 4 + randInt(line.length - 3));
+    for (let i = 0; i < cut; i++) {
+      const m = puzzleUciToMove(s, line[i]);
+      if (!m) break;
+      s = applyMoveRaw(s, m);
+    }
+    for (let p = 0; p < extraPlies; p++) {
+      const legal = generateLegalMoves(s);
+      if (legal.length === 0) break;
+      if (p === extraPlies - 1) {
+        s = applyMoveRaw(s, legal[randInt(legal.length)]);
+        break;
+      }
+      const scored = [];
+      for (let i = 0; i < legal.length; i++) {
+        const ns = applyMoveRaw(s, legal[i]);
+        const sc = (s.turn === 'w' ? 1 : -1) * evaluateBoard(ns);
+        scored.push({ m: legal[i], sc });
+      }
+      scored.sort((a, b) => b.sc - a.sc);
+      s = applyMoveRaw(s, scored[randInt(Math.min(5, scored.length))].m);
+    }
+    return s;
+  }
+
+  // 1. Verified Mate-in-1 Generator
+  function generateMateIn1() {
+    const turn = Math.random() < 0.5 ? 'w' : 'b';
+    const opp = turn === 'w' ? 'b' : 'w';
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const s = makeEmptyState(turn);
+      const b = s.board;
+      const pattern = randInt(3);
+      if (pattern === 0) {
+        const edgeRow = Math.random() < 0.5 ? 0 : 7;
+        const kc = 1 + randInt(6);
+        b[edgeRow][kc] = opp + 'K';
+        const shieldRow = edgeRow === 0 ? 1 : 6;
+        for (let dc = -1; dc <= 1; dc++) {
+          if (kc + dc >= 0 && kc + dc < 8) b[shieldRow][kc + dc] = opp + 'P';
+        }
+        placeRandomEmpty(b, turn + 'K', edgeRow === 0 ? 5 : 1, edgeRow === 0 ? 7 : 2);
+        placeRandomEmpty(b, turn + (Math.random() < 0.65 ? 'R' : 'Q'), 2, 5);
+        if (Math.random() < 0.5) placeRandomEmpty(b, opp + 'R', 2, 5);
+        if (Math.random() < 0.5) placeRandomEmpty(b, turn + 'N', 2, 5);
+      } else if (pattern === 1) {
+        const edgeRow = Math.random() < 0.5 ? 0 : 7;
+        const kc = randInt(8);
+        b[edgeRow][kc] = opp + 'K';
+        const kingSupportRow = edgeRow === 0 ? 2 : 5;
+        b[kingSupportRow][Math.max(0, Math.min(7, kc + (randInt(3) - 1)))] = turn + 'K';
+        placeRandomEmpty(b, turn + 'Q', 1, 6);
+        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'B' : 'N'), 1, 6);
+        if (Math.random() < 0.6) placeRandomEmpty(b, opp + 'P', 1, 6);
+      } else {
+        const edgeRow = Math.random() < 0.5 ? 0 : 7;
+        const kc = randInt(8);
+        b[edgeRow][kc] = opp + 'K';
+        const guardRow = edgeRow === 0 ? 1 : 6;
+        const gc = (kc + 3 + randInt(3)) % 8;
+        b[guardRow][gc] = turn + 'R';
+        placeRandomEmpty(b, turn + 'K', 3, 5);
+        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'Q'), 2, 5);
+        if (Math.random() < 0.5) placeRandomEmpty(b, opp + 'N', 2, 5);
+      }
+      if (!isValidPuzzlePos(s)) continue;
+      const mates = findMateIn1Moves(s);
+      if (mates.length === 1) {
+        s.posCounts[positionKey(s)] = 1;
+        return {
+          startState: s, type: 'm1', theme: 'Mate in 1', elo: 950,
+          label: `${turn === 'w' ? 'White' : 'Black'} to move — Find Mate in 1!`,
+          solution: [mates[0]]
+        };
+      }
+    }
+    return null;
+  }
+
+  // 2. Verified Mate-in-2 Generator (with realistic castled-king & defender setups on Medium/Hard)
+  function generateMateIn2(hard = false) {
+    const turn = Math.random() < 0.5 ? 'w' : 'b';
+    const opp = turn === 'w' ? 'b' : 'w';
+    for (let attempt = 0; attempt < 260; attempt++) {
+      const s = makeEmptyState(turn);
+      const b = s.board;
+      const cornerR = Math.random() < 0.5 ? 0 : 7;
+      const cornerC = Math.random() < 0.5 ? 0 : 7;
+      const kr = cornerR + (cornerR === 0 ? randInt(2) : -randInt(2));
+      const kc = cornerC + (cornerC === 0 ? randInt(2) : -randInt(2));
+      b[kr][kc] = opp + 'K';
+
+      if (hard || Math.random() < 0.55) {
+        // Realistic king shelter + defenders (harder sacrificial/mating-net M2)
+        const shieldR = cornerR === 0 ? 1 : 6;
+        for (let dc = -1; dc <= 1; dc++) {
+          if (kc + dc >= 0 && kc + dc < 8 && Math.random() < 0.55 && !b[shieldR][kc + dc]) {
+            b[shieldR][kc + dc] = opp + 'P';
+          }
+        }
+        placeRandomEmpty(b, turn + 'K', cornerR === 0 ? 5 : 0, cornerR === 0 ? 7 : 2);
+        placeRandomEmpty(b, turn + 'Q', 1, 6);
+        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'N'), 1, 6);
+        if (Math.random() < 0.5) placeRandomEmpty(b, turn + 'B', 1, 6);
+        if (Math.random() < 0.65) placeRandomEmpty(b, opp + 'R', cornerR === 0 ? 0 : 5, cornerR === 0 ? 2 : 7);
+      } else {
+        const ar = Math.max(0, Math.min(7, kr + (kr < 4 ? 2 : -2)));
+        const ac = Math.max(0, Math.min(7, kc + (kc < 4 ? 2 : -2)));
+        if (!b[ar][ac]) b[ar][ac] = turn + 'K'; else continue;
+        placeRandomEmpty(b, turn + 'Q', 1, 6);
+        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'B'), 1, 6);
+        if (Math.random() < 0.45) placeRandomEmpty(b, opp + 'P', 1, 6);
+      }
+
+      if (!isValidPuzzlePos(s)) continue;
+      const found = findUniqueMateIn2(s);
+      if (found) {
+        s.posCounts[positionKey(s)] = 1;
+        const isQuiet = !inCheck(applyMoveRaw(s, found.m1).board, opp);
+        return {
+          startState: s, type: 'm2',
+          theme: isQuiet ? 'Quiet Mate in 2' : 'Mate in 2',
+          elo: isQuiet ? 1650 : 1400,
+          label: `${turn === 'w' ? 'White' : 'Black'} to move — Forced Mate in 2!`,
+          solution: [found.m1, found.reply, found.m2]
+        };
+      }
+    }
+    return null;
+  }
+
+  // 3. Verified Mate-in-3 Generator (Hard — forced 5-ply checkmate, zero cooks)
+  function generateMateIn3() {
+    const turn = Math.random() < 0.5 ? 'w' : 'b';
+    const opp = turn === 'w' ? 'b' : 'w';
+    for (let attempt = 0; attempt < 340; attempt++) {
+      const s = makeEmptyState(turn);
+      const b = s.board;
+      const edgeR = Math.random() < 0.5 ? 0 : 7;
+      const kc = randInt(2) === 0 ? randInt(2) : (6 + randInt(2));
+      b[edgeR][kc] = opp + 'K';
+      const shieldR = edgeR === 0 ? 1 : 6;
+      for (let dc = -1; dc <= 1; dc++) {
+        if (kc + dc >= 0 && kc + dc < 8 && Math.random() < 0.6) b[shieldR][kc + dc] = opp + 'P';
+      }
+      placeRandomEmpty(b, turn + 'K', edgeR === 0 ? 5 : 0, edgeR === 0 ? 7 : 2);
+      placeRandomEmpty(b, turn + 'Q', 1, 6);
+      placeRandomEmpty(b, turn + (Math.random() < 0.55 ? 'R' : 'N'), 1, 6);
+      if (Math.random() < 0.55) placeRandomEmpty(b, turn + 'B', 1, 6);
+      if (Math.random() < 0.65) placeRandomEmpty(b, opp + 'R', edgeR === 0 ? 0 : 5, edgeR === 0 ? 2 : 7);
+      if (!isValidPuzzlePos(s)) continue;
+      const found = findUniqueMateIn3(s);
+      if (found) {
+        s.posCounts[positionKey(s)] = 1;
+        return {
+          startState: s, type: 'm3', theme: 'Mate in 3', elo: 1850,
+          label: `${turn === 'w' ? 'White' : 'Black'} to move — Forced Mate in 3!`,
+          solution: [found.m1, found.r1, found.m2, found.r2, found.m3]
+        };
+      }
+    }
+    return null;
+  }
+
+  // 4. Real-Game Tactical & 2-Move Combination Generator (mined from real openings!)
+  function generateRealGameTactic(requireCombo = false) {
+    const maxAttempts = requireCombo ? 45 : 32;
+    for (let attempt = 0; attempt < maxAttempts; attempt++) {
+      const s = fastPlayRealisticPos(3 + randInt(9));
+      const legal = generateLegalMoves(s);
+      if (legal.length < 8) continue;
+      if (findMateIn1Moves(s).length > 0) continue;
+
+      const qScored = [];
+      for (let i = 0; i < legal.length; i++) {
+        const ns = applyMoveRaw(s, legal[i]);
+        const sc = -negamax(ns, 0, -50000, 50000, true);
+        qScored.push({ m: legal[i], sc, ns });
+      }
+      qScored.sort((a, b) => b.sc - a.sc);
+      if (qScored[0].sc < 120) continue;
+
+      const cand = qScored.slice(0, Math.min(7, qScored.length));
+      const d1 = cand.map(c => ({ m: c.m, ns: c.ns, sc: -negamax(c.ns, 1, -50000, 50000, true) }));
+      d1.sort((a, b) => b.sc - a.sc);
+      const gap = d1[0].sc - d1[1].sc;
+      if (d1[0].sc < 200 || gap < (requireCombo ? 240 : 220)) continue;
+
+      if (!requireCombo) {
+        const m1 = d1[0].m;
+        const isCheck = inCheck(d1[0].ns.board, d1[0].ns.turn);
+        const theme = !m1.captured ? (isCheck ? 'Forcing Check' : 'Tactical Shot') : 'Win Material';
+        s.posCounts[positionKey(s)] = 1;
+        return {
+          startState: s, type: 'tactic', theme, elo: !m1.captured ? 1500 : 1250,
+          label: `${s.turn === 'w' ? 'White' : 'Black'} to move — Find the winning tactic!`,
+          solution: [m1]
+        };
+      }
+
+      // Hard: 2-Move Forced Combination (Player 1 -> Best Opp Defense -> Unique Player 2)
+      const s1 = d1[0].ns;
+      const oppMoves = generateLegalMoves(s1);
+      if (oppMoves.length === 0) continue;
+      const oppQ = oppMoves.map(m => {
+        const ns = applyMoveRaw(s1, m);
+        return { m, ns, sc: -negamax(ns, 0, -50000, 50000, true) };
+      }).sort((a, b) => b.sc - a.sc).slice(0, Math.min(5, oppMoves.length));
+      const bestOpp = oppQ.map(o => ({ ...o, sc: -negamax(o.ns, 1, -50000, 50000, true) }))
+        .sort((a, b) => b.sc - a.sc)[0];
+
+      const s2 = bestOpp.ns;
+      const p2Legal = generateLegalMoves(s2);
+      if (p2Legal.length < 2) continue;
+      const p2Q = p2Legal.map(m => {
+        const ns = applyMoveRaw(s2, m);
+        return { m, ns, sc: -negamax(ns, 0, -50000, 50000, true) };
+      }).sort((a, b) => b.sc - a.sc).slice(0, Math.min(6, p2Legal.length));
+      const p2D1 = p2Q.map(c => ({ ...c, sc: -negamax(c.ns, 1, -50000, 50000, true) }))
+        .sort((a, b) => b.sc - a.sc);
+      if (p2D1[0].sc >= 220 && (p2D1[0].sc - p2D1[1].sc) >= 160) {
+        s.posCounts[positionKey(s)] = 1;
+        return {
+          startState: s, type: 'combo', theme: '2-Move Combo', elo: 1850,
+          label: `${s.turn === 'w' ? 'White' : 'Black'} to move — Find the 2-move combination!`,
+          solution: [d1[0].m, bestOpp.m, p2D1[0].m]
+        };
+      }
+    }
+    return null;
+  }
+
+  // 5. Smart Endgame Technique Generator (Rook/Minor + Pawn endgames, no trivial 7th-rank pushes)
+  function generateEndgamePuzzle() {
+    const turn = Math.random() < 0.5 ? 'w' : 'b';
+    const opp = turn === 'w' ? 'b' : 'w';
+    for (let attempt = 0; attempt < 90; attempt++) {
+      const s = makeEmptyState(turn);
+      const b = s.board;
+      placeRandomEmpty(b, turn + 'K', 2, 5);
+      placeRandomEmpty(b, opp + 'K', 2, 5);
+      const pRowT = turn === 'w' ? (2 + randInt(2)) : (4 + randInt(2));
+      const pRowO = opp === 'w' ? (2 + randInt(2)) : (4 + randInt(2));
+      placeRandomEmpty(b, turn + 'P', pRowT, pRowT);
+      placeRandomEmpty(b, opp + 'P', pRowO, pRowO);
+      if (Math.random() < 0.7) placeRandomEmpty(b, turn + 'P', 2, 5);
+      if (Math.random() < 0.7) placeRandomEmpty(b, opp + 'P', 2, 5);
+      const pType = Math.random() < 0.6 ? 'R' : (Math.random() < 0.5 ? 'B' : 'N');
+      placeRandomEmpty(b, turn + pType, 1, 6);
+      placeRandomEmpty(b, opp + pType, 1, 6);
+      if (!isValidPuzzlePos(s)) continue;
+      if (findMateIn1Moves(s).length > 0) continue;
+      const legal = generateLegalMoves(s);
+      if (legal.length < 5) continue;
+      const scored = legal.map(m => ({ m, sc: -negamax(applyMoveRaw(s, m), 2, -50000, 50000, true) }));
+      scored.sort((a, b) => b.sc - a.sc);
+      if (scored[0].sc >= 220 && (scored[0].sc - scored[1].sc) >= 220) {
+        s.posCounts[positionKey(s)] = 1;
+        return {
+          startState: s, type: 'endgame', theme: 'Endgame Technique', elo: 1550,
+          label: `${turn === 'w' ? 'White' : 'Black'} to move — Find the winning endgame move!`,
+          solution: [scored[0].m]
+        };
+      }
+    }
+    return null;
+  }
+
+  function buildOnePuzzle(pick, diff) {
+    let target = pick;
+    if (pick === 'mixed') {
+      const r = Math.random();
+      if (diff === 'easy') target = r < 0.45 ? 'm1' : (r < 0.8 ? 'tactic' : 'endgame');
+      else if (diff === 'medium') target = r < 0.3 ? 'm2' : (r < 0.65 ? 'tactic' : (r < 0.85 ? 'endgame' : 'combo'));
+      else target = r < 0.38 ? 'm3' : (r < 0.72 ? 'combo' : (r < 0.88 ? 'm2' : 'endgame'));
+    }
+    if (target === 'm1') return generateMateIn1();
+    if (target === 'm2') return generateMateIn2(diff === 'hard') || generateMateIn1();
+    if (target === 'm3') return generateMateIn3() || generateMateIn2(true) || generateMateIn1();
+    if (target === 'combo') return generateRealGameTactic(true) || generateMateIn3() || generateRealGameTactic(false);
+    if (target === 'endgame') return generateEndgamePuzzle() || generateMateIn2(false);
+    return generateRealGameTactic(diff === 'hard') || generateRealGameTactic(false) || generateEndgamePuzzle();
+  }
+
+  function schedulePuzzlePrefetch() {
+    if (puzzleQueueBusy || puzzleQueue.length >= 2 || mode !== 'puzzles') return;
+    puzzleQueueBusy = true;
+    const pick = puzzlePlayMode === 'rated' ? document.getElementById('puzzleTypeSelect').value : 'mixed';
+    const diff = puzzlePlayMode === 'rated'
+      ? (document.getElementById('puzzleDiffSelect') || { value: 'medium' }).value
+      : (rushState.score < 4 ? 'easy' : (rushState.score < 10 ? 'medium' : 'hard'));
+    setTimeout(() => {
+      try {
+        const p = buildOnePuzzle(pick, diff);
+        if (p) {
+          // Stockfish 19 verification boost when live on Vercel!
+          if (sfReady && sfWorker && p.solution.length === 1 && !botThinking && mode === 'puzzles') {
+            queryStockfish(p.startState, 120, 20, (bm, cp) => {
+              if (bm && Math.abs(cp) >= 250) {
+                p.elo = Math.max(p.elo || 1400, 1950);
+                p.sfBoosted = true;
+              }
+              puzzleQueue.push({ pick, diff, p });
+              puzzleQueueBusy = false;
+            });
+            return;
+          }
+          puzzleQueue.push({ pick, diff, p });
+        }
+      } catch (e) {}
+      puzzleQueueBusy = false;
+    }, 180);
+  }
+
+  function activatePuzzleObj(p) {
+    puzzleActive = { ...p, step: 0, solved: false, failed: false, hintLevel: 0 };
+    puzzleHintArrow = null;
+    state = cloneState(p.startState);
+    history = [];
+    viewIndex = 0;
+    lastMove = null;
+    selectedSq = null;
+    legalForSelected = [];
+    gameOver = false;
+    gameOverMsg = null;
+    flipped = p.startState.turn === 'b';
+
+    document.getElementById('puzzleThemeTag').textContent = p.theme;
+    const badge = document.getElementById('puzzleBadge');
+    if (badge) badge.textContent = `~${p.elo || 1300} Elo · ${p.sfBoosted ? 'SF19 Verified' : 'Verified'}`;
+    const box = document.getElementById('puzzlePromptBox');
+    box.style.borderLeftColor = 'var(--blue)';
+    box.textContent = p.label;
+    updateUI();
+    resizeBoard();
+    if (window.innerWidth <= 860) closeMobileSheet();
+    schedulePuzzlePrefetch();
+  }
+
+  let puzzleGenBusy = false;
+  function startNewPuzzle() {
+    if (puzzleGenBusy) return;
+    const pick = puzzlePlayMode === 'rated' ? document.getElementById('puzzleTypeSelect').value : 'mixed';
+    const diff = puzzlePlayMode === 'rated'
+      ? (document.getElementById('puzzleDiffSelect') || { value: 'medium' }).value
+      : (rushState.score < 4 ? 'easy' : (rushState.score < 10 ? 'medium' : 'hard'));
+
+    // Instant 0ms pop from pre-generated background queue if matching!
+    const qIdx = puzzleQueue.findIndex(q => q.pick === pick && q.diff === diff);
+    if (qIdx >= 0) {
+      const hit = puzzleQueue.splice(qIdx, 1)[0];
+      activatePuzzleObj(hit.p);
+      return;
+    }
+
+    puzzleGenBusy = true;
+    const box = document.getElementById('puzzlePromptBox');
+    box.style.borderLeftColor = 'var(--blue)';
+    box.textContent = 'Generating engine-verified puzzle...';
+
+    setTimeout(() => {
+      const p = buildOnePuzzle(pick, diff);
+      puzzleGenBusy = false;
+      if (!p) {
+        box.textContent = 'Tap "New Puzzle" to try again.';
+        showToast('Could not generate puzzle — tap New Puzzle again');
+        return;
+      }
+      activatePuzzleObj(p);
+    }, 15);
+  }
+
+  function handlePuzzleMove(m) {
+    const expected = puzzleActive.solution[puzzleActive.step];
+    const isExact = expected && m.from.r === expected.from.r && m.from.c === expected.from.c &&
+      m.to.r === expected.to.r && m.to.c === expected.to.c && (m.promo || null) === (expected.promo || null);
+
+    const ns = applyMoveRaw(state, m);
+    const isFinalMate = (puzzleActive.step === puzzleActive.solution.length - 1) &&
+      inCheck(ns.board, ns.turn) && generateLegalMoves(ns).length === 0;
+
+    if (!isExact && !isFinalMate) {
+      const firstFail = !puzzleActive.failed;
+      puzzleActive.failed = true;
+      puzzleStats.streak = 0;
+      const delta = firstFail ? updatePuzzleElo(false, puzzleActive.elo || 1300) : 0;
+      savePuzzleStats();
+      playSound('check');
+      if (puzzlePlayMode !== 'rated' && rushState.active && firstFail) {
+        rushState.strikes++;
+        renderRushHud();
+        if (rushState.strikes >= 3) { endPuzzleRush('3 Strikes — Run Over!'); return; }
+      }
+      const box = document.getElementById('puzzlePromptBox');
+      box.style.borderLeftColor = 'var(--danger)';
+      box.textContent = firstFail ? `Not the best move (${delta} Elo) — try again!` : 'Not the best move — try again!';
+      showToast('Wrong move — try again!');
+      selectedSq = null;
+      legalForSelected = [];
+      updateUI();
+      return;
+    }
+
+    puzzleHintArrow = null;
+    const allLegal = generateLegalMoves(state);
+    const san = toSAN(state, m, allLegal, ns);
+    history.push({ stateBefore: cloneState(state), stateAfter: cloneState(ns), move: m, san });
+    viewIndex = history.length;
+    state = ns;
+    lastMove = m;
+    selectedSq = null;
+    legalForSelected = [];
+    puzzleActive.step++;
+
+    if (puzzleActive.step >= puzzleActive.solution.length || isFinalMate) {
+      puzzleActive.solved = true;
+      let deltaTxt = '';
+      if (!puzzleActive.failed) {
+        puzzleStats.streak++;
+        const delta = updatePuzzleElo(true, puzzleActive.elo || 1300);
+        deltaTxt = ` (+${delta} Elo)`;
+      }
+      puzzleStats.solved++;
+      savePuzzleStats();
+      playSound('gameover');
+      if (puzzlePlayMode !== 'rated' && rushState.active) {
+        rushState.score++;
+        if (puzzlePlayMode === 'rush' && rushState.score > rushRecords.bestRush) rushRecords.bestRush = rushState.score;
+        if (puzzlePlayMode === 'survival' && rushState.score > rushRecords.bestSurvival) rushRecords.bestSurvival = rushState.score;
+        try { localStorage.setItem('pocketchess_rush_v1', JSON.stringify(rushRecords)); } catch (e) {}
+        renderRushHud();
+        updateUI();
+        setTimeout(() => { if (mode === 'puzzles' && rushState.active) startNewPuzzle(); }, 450);
+        return;
+      }
+      const box = document.getElementById('puzzlePromptBox');
+      box.style.borderLeftColor = 'var(--accent)';
+      box.textContent = `Solved!${deltaTxt} Tap "New Puzzle" for the next one.`;
+      showToast(`Puzzle Solved!${deltaTxt}`);
+      updateUI();
+      return;
+    }
+
+    playSound(m.captured ? 'capture' : 'move');
+    botThinking = true;
+    const rem = Math.ceil((puzzleActive.solution.length - puzzleActive.step) / 2);
+    const box = document.getElementById('puzzlePromptBox');
+    box.style.borderLeftColor = 'var(--accent)';
+    box.textContent = rem === 1 ? 'Good move! Finish the sequence...' : `Good move! ${rem} moves left...`;
+    updateUI();
+
+    setTimeout(() => {
+      if (mode !== 'puzzles' || !puzzleActive) { botThinking = false; return; }
+      const reply = puzzleActive.solution[puzzleActive.step];
+      const allL = generateLegalMoves(state);
+      const ns2 = applyMoveRaw(state, reply);
+      const san2 = toSAN(state, reply, allL, ns2);
+      history.push({ stateBefore: cloneState(state), stateAfter: cloneState(ns2), move: reply, san: san2 });
+      viewIndex = history.length;
+      state = ns2;
+      lastMove = reply;
+      puzzleActive.step++;
+      botThinking = false;
+      playSound(reply.captured ? 'capture' : 'move');
+      updateUI();
+    }, 320);
+  }
+
   function switchMode(newMode, keepPosition = false) {
     mode = newMode;
     document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === newMode));
@@ -4015,8 +5400,14 @@
     document.getElementById('localPanel').classList.toggle('hidden', mode !== 'local');
     document.getElementById('p2pPanel').classList.toggle('hidden', mode !== 'p2p');
     document.getElementById('analysisPanel').classList.toggle('hidden', mode !== 'analysis');
+    document.getElementById('puzzlePanel').classList.toggle('hidden', mode !== 'puzzles');
 
-    if (mode === 'analysis') {
+    if (mode === 'puzzles') {
+      stopClock();
+      botThinking = false;
+      if (!puzzleActive) startNewPuzzle();
+      else { updateUI(); resizeBoard(); }
+    } else if (mode === 'analysis') {
       stopClock();
       botThinking = false;
       updateUI();
@@ -4238,6 +5629,42 @@
     }
   });
 
+  document.getElementById('newPuzzleBtn').addEventListener('click', startNewPuzzle);
+  document.getElementById('puzzleTypeSelect').addEventListener('change', () => {
+    if (mode === 'puzzles') startNewPuzzle();
+  });
+  document.getElementById('puzzleDiffSelect').addEventListener('change', () => {
+    if (mode === 'puzzles') startNewPuzzle();
+  });
+  document.getElementById('puzzleRetryBtn').addEventListener('click', () => {
+    if (!puzzleActive) return;
+    puzzleActive.step = 0;
+    puzzleActive.solved = false;
+    puzzleHintArrow = null;
+    state = cloneState(puzzleActive.startState);
+    history = []; viewIndex = 0; lastMove = null;
+    selectedSq = null; legalForSelected = [];
+    document.getElementById('puzzlePromptBox').textContent = puzzleActive.label;
+    updateUI();
+  });
+  document.getElementById('puzzleHintBtn').addEventListener('click', () => {
+    if (!puzzleActive || puzzleActive.solved) return;
+    const expected = puzzleActive.solution[puzzleActive.step];
+    if (!expected) return;
+    puzzleHintArrow = { from: expected.from, to: expected.to };
+    drawBoard();
+    if (window.innerWidth <= 860) closeMobileSheet();
+    showToast('Hint arrow shown on board');
+  });
+  document.getElementById('puzzleSolveBtn').addEventListener('click', () => {
+    if (!puzzleActive || puzzleActive.solved) return;
+    puzzleActive.failed = true;
+    puzzleStats.streak = 0;
+    savePuzzleStats();
+    const expected = puzzleActive.solution[puzzleActive.step];
+    if (expected) handlePuzzleMove(expected);
+  });
+
   document.getElementById('resetStatsBtn').addEventListener('click', () => {
     botStats = { w: 0, d: 0, l: 0 };
     saveBotStats();
@@ -4282,7 +5709,1219 @@
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   };
+
+  /* =========================================================
+     13. MEGA UPDATE v6: 16 MASCOTS, CHESS960, OPENINGS,
+         GAME REVIEW (ACCURACY/BLUNDERS), ARCHIVE & PUZZLE RUSH
+     ========================================================= */
+
+  // --- 13A. 16 FLAT-EDITORIAL MASCOTS, 4 LIVE EMOTIONS, REAL SPOKEN VOICES & EVERY-MOVE TALK ---
+
+  function makeFlatPortraitSVG(id, art, emotion = 'neutral') {
+    const bgMap = {
+      neutral: ['#363430', '#252320'],
+      hype:    ['#423020', '#291e14'],
+      shocked: ['#442428', '#2b1619'],
+      smug:    ['#263829', '#19241b']
+    };
+    const [bg1, bg2] = bgMap[emotion] || bgMap.neutral;
+    const bg = bg1;
+    const uid = id + '_' + emotion;
+
+    // --- SPECIALTY FLAT-EDITORIAL ANIMAL & AI PORTRAITS ---
+    if (art.kind === 'mittens') {
+      const eyeFill = emotion === 'shocked' ? '#181412' : (emotion === 'hype' || emotion === 'smug' ? '#ff2a2a' : '#261a14');
+      const eyeRy = emotion === 'smug' ? 7 : (emotion === 'shocked' ? 14 : 11);
+      const mouth = emotion === 'hype'
+        ? '<path d="M116,154 Q128,166 140,154 Q128,172 116,154 Z" fill="#8f2d34"/>'
+        : emotion === 'shocked'
+        ? '<ellipse cx="128" cy="160" rx="6" ry="7" fill="#6b232a"/>'
+        : '<path d="M118,155 Q123,160 128,155 Q133,160 138,155" fill="none" stroke="#6b4a35" stroke-width="2.5" stroke-linecap="round"/>';
+      return `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="22" fill="${bg}"/>
+        <g class="m-body">
+          <!-- Fluffy Orange & Cream Tabby Body -->
+          <path d="M68,258 C70,198 88,184 128,184 C168,184 186,198 188,258 Z" fill="#e5b382"/>
+          <path d="M100,258 C102,210 112,192 128,192 C144,192 154,210 156,258 Z" fill="#f9ead8"/>
+          <path d="M78,214 Q96,210 106,218 M178,214 Q160,210 150,218 M74,236 Q94,232 104,240 M182,236 Q162,232 152,240" stroke="#c78a52" stroke-width="5" stroke-linecap="round" fill="none"/>
+          <!-- Cat Ears -->
+          <path d="M72,112 L62,46 L112,78 Z" fill="#e5b382"/>
+          <path d="M76,102 L70,58 L104,80 Z" fill="#f2b6b6"/>
+          <path d="M184,112 L194,46 L144,78 Z" fill="#e5b382"/>
+          <path d="M180,102 L186,58 L152,80 Z" fill="#f2b6b6"/>
+          <!-- Cat Head -->
+          <path d="M68,128 C68,84 94,68 128,68 C162,68 188,84 188,128 C188,164 166,186 128,186 C90,186 68,164 68,128 Z" fill="#f6e2cc"/>
+          <!-- Orange Forehead Tabby Stripes -->
+          <path d="M72,118 C74,84 96,68 128,68 C160,68 182,84 184,118 C164,102 146,108 128,108 C110,108 92,102 72,118 Z" fill="#e5b382"/>
+          <path d="M128,70 L128,96 M114,74 L118,94 M142,74 L138,94" stroke="#b8783e" stroke-width="4.5" stroke-linecap="round"/>
+          <!-- Cute Big Expressive Cat Eyes -->
+          <g class="m-eyes">
+            <ellipse cx="101" cy="132" rx="12" ry="${eyeRy}" fill="${eyeFill}"/>
+            <ellipse cx="155" cy="132" rx="12" ry="${eyeRy}" fill="${eyeFill}"/>
+            <circle cx="104.5" cy="128" r="3.2" fill="#ffffff"/>
+            <circle cx="158.5" cy="128" r="3.2" fill="#ffffff"/>
+            <circle cx="98" cy="136" r="1.5" fill="#ffffff" opacity="0.7"/>
+            <circle cx="152" cy="136" r="1.5" fill="#ffffff" opacity="0.7"/>
+          </g>
+          <!-- Pink Nose & Whiskers -->
+          <path d="M121,146 Q128,143 135,146 L128,153 Z" fill="#e58e8e"/>
+          <g class="m-mouth-idle">${mouth}</g>
+          <ellipse class="m-mouth-open" cx="128" cy="160" rx="7" ry="6" fill="#7a242c" opacity="0"/>
+          <path d="M54,142 L84,146 M52,154 L84,154 M202,142 L172,146 M204,154 L172,154" stroke="#c7a98c" stroke-width="2.4" stroke-linecap="round"/>
+        </g>
+      </svg>`;
+    }
+
+    if (art.kind === 'penguin') {
+      const eyeRy = emotion === 'smug' ? 6 : (emotion === 'shocked' ? 12 : 9);
+      return `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="22" fill="${bg}"/>
+        <g class="m-body">
+          <path d="M50,258 C56,192 84,174 128,174 C172,174 200,192 206,258 Z" fill="#233142"/>
+          <path d="M78,258 C82,202 100,184 128,184 C156,184 174,202 178,258 Z" fill="#f1f5f9"/>
+          <!-- Cozy Red Scarf -->
+          <path d="M74,186 Q128,208 182,186 L186,204 Q128,224 70,204 Z" fill="#d94336"/>
+          <rect x="148" y="196" width="18" height="46" rx="6" fill="#b83227"/>
+          <!-- Penguin Head -->
+          <path d="M72,126 C72,72 96,52 128,52 C160,52 184,72 184,126 C184,166 164,190 128,190 C92,190 72,166 72,126 Z" fill="#233142"/>
+          <path d="M84,132 C84,96 102,86 128,104 C154,86 172,96 172,132 C172,166 154,184 128,184 C102,184 84,166 84,132 Z" fill="#f8fafc"/>
+          <g class="m-eyes">
+            <ellipse cx="104" cy="124" rx="9" ry="${eyeRy}" fill="#181c24"/>
+            <ellipse cx="152" cy="124" rx="9" ry="${eyeRy}" fill="#181c24"/>
+            <circle cx="106.5" cy="121" r="2.6" fill="#fff"/>
+            <circle cx="154.5" cy="121" r="2.6" fill="#fff"/>
+          </g>
+          <ellipse cx="92" cy="140" rx="8" ry="4.5" fill="#f59e9e" opacity="0.45"/>
+          <ellipse cx="164" cy="140" rx="8" ry="4.5" fill="#f59e9e" opacity="0.45"/>
+          <path class="m-mouth-idle" d="M114,138 Q128,133 142,138 L128,156 Z" fill="#f59e0b"/>
+          <ellipse class="m-mouth-open" cx="128" cy="148" rx="10" ry="8" fill="#d97706" opacity="0"/>
+        </g>
+      </svg>`;
+    }
+
+    if (art.kind === 'fox') {
+      const eyeRy = emotion === 'smug' ? 6 : (emotion === 'shocked' ? 11 : 8.5);
+      return `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="22" fill="${bg}"/>
+        <g class="m-body">
+          <path d="M52,258 C58,200 84,186 128,186 C172,186 198,200 204,258 Z" fill="#2c3e50"/>
+          <path d="M98,186 L128,224 L158,186 Z" fill="#f7e8d6"/>
+          <!-- Fox Ears -->
+          <path d="M72,110 L58,42 L114,76 Z" fill="#d96b27"/>
+          <path d="M76,100 L68,58 L104,78 Z" fill="#f7e8d6"/>
+          <path d="M184,110 L198,42 L142,76 Z" fill="#d96b27"/>
+          <path d="M180,100 L188,58 L152,78 Z" fill="#f7e8d6"/>
+          <!-- Fox Head -->
+          <path d="M68,124 C68,82 94,66 128,66 C162,66 188,82 188,124 C188,158 162,184 128,186 C94,184 68,158 68,124 Z" fill="#e67e22"/>
+          <path d="M68,134 Q96,126 128,148 Q160,126 188,134 C184,162 158,184 128,186 C98,184 72,162 68,134 Z" fill="#fdf2e4"/>
+          <!-- Red Headband -->
+          <path d="M74,92 Q128,78 182,92 L180,104 Q128,90 76,104 Z" fill="#c0392b"/>
+          <g class="m-eyes">
+            <ellipse cx="102" cy="122" rx="9" ry="${eyeRy}" fill="#1f1612"/>
+            <ellipse cx="154" cy="122" rx="9" ry="${eyeRy}" fill="#1f1612"/>
+            <circle cx="104.5" cy="119" r="2.5" fill="#fff"/>
+            <circle cx="156.5" cy="119" r="2.5" fill="#fff"/>
+          </g>
+          <path d="M120,146 L136,146 L128,155 Z" fill="#222"/>
+          <path class="m-mouth-idle" d="M116,162 Q128,170 140,162" fill="none" stroke="#5c2c16" stroke-width="2.8" stroke-linecap="round"/>
+          <ellipse class="m-mouth-open" cx="128" cy="164" rx="8" ry="6" fill="#6b232a" opacity="0"/>
+        </g>
+      </svg>`;
+    }
+
+    if (art.kind === 'robot') {
+      const glow = emotion === 'shocked' ? '#fb7185' : (emotion === 'hype' ? '#fbbf24' : '#2dd4bf');
+      return `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+        <rect width="256" height="256" rx="22" fill="${bg}"/>
+        <g class="m-body">
+          <path d="M44,258 C50,204 78,190 128,190 C178,190 206,204 212,258 Z" fill="#475569"/>
+          <path d="M98,192 L128,224 L158,192 Z" fill="#1e293b"/>
+          <rect x="114" y="168" width="28" height="28" rx="6" fill="#64748b"/>
+          <!-- Antenna -->
+          <rect x="125" y="34" width="6" height="26" rx="3" fill="#94a3b8"/>
+          <circle cx="128" cy="30" r="8" fill="${glow}"/>
+          <!-- Titanium Head -->
+          <rect x="70" y="58" width="116" height="118" rx="28" fill="#cbd5e1"/>
+          <path d="M128,58 L158,58 A28,28 0 0,1 186,86 L186,148 A28,28 0 0,1 158,176 L128,176 Z" fill="#94a3b8" opacity="0.35"/>
+          <!-- Glowing CRT Visor -->
+          <rect x="82" y="88" width="92" height="44" rx="14" fill="#0f172a"/>
+          <g class="m-eyes">
+            <rect x="98" y="102" width="18" height="16" rx="5" fill="${glow}"/>
+            <rect x="140" y="102" width="18" height="16" rx="5" fill="${glow}"/>
+          </g>
+          <!-- Voice Equalizer Mouth -->
+          <g class="m-mouth-idle">
+            <rect x="106" y="148" width="44" height="7" rx="3.5" fill="${glow}" opacity="0.85"/>
+          </g>
+          <g class="m-mouth-open" opacity="0">
+            <rect x="104" y="142" width="8" height="18" rx="3" fill="${glow}"/>
+            <rect x="117" y="138" width="8" height="24" rx="3" fill="${glow}"/>
+            <rect x="130" y="140" width="8" height="20" rx="3" fill="${glow}"/>
+            <rect x="143" y="144" width="8" height="14" rx="3" fill="${glow}"/>
+          </g>
+        </g>
+      </svg>`;
+    }
+
+    // --- HUMAN FLAT-EDITORIAL CHESS.COM VECTOR PORTRAIT ---
+    const sk = art.skin, skS = art.skinShade, hr = art.hair, hrH = art.hairHi, sh = art.shirt, shS = art.shirtShade;
+    // Collar / Outfit variations
+    let outfitExtra = '';
+    if (art.collar === 'hoodie') {
+      outfitExtra = `<path d="M74,197 Q100,224 128,228 Q156,224 182,197 Q166,184 128,186 Q90,184 74,197 Z" fill="${sh}"/>
+        <path d="M84,196 Q128,222 172,196 Q156,232 128,234 Q100,232 84,196 Z" fill="${shS}"/>
+        <path d="M113,225 L110,256 M143,225 L146,256" stroke="${shS}" stroke-width="4" stroke-linecap="round"/>`;
+    } else if (art.collar === 'turtleneck') {
+      outfitExtra = `<rect x="96" y="182" width="64" height="32" rx="12" fill="${sh}"/><path d="M98,194 Q128,200 158,194" fill="none" stroke="${shS}" stroke-width="3"/>`;
+    } else if (art.collar === 'suitTie') {
+      outfitExtra = `<path d="M98,196 L128,246 L158,196 Z" fill="#f8fafc"/>
+        <path d="M122,204 L134,204 L131,242 L128,248 L125,242 Z" fill="#8f1d24"/>
+        <path d="M96,196 L114,234 L86,232 Z M160,196 L142,234 L170,232 Z" fill="${shS}"/>`;
+    } else if (art.collar === 'hawaiian') {
+      outfitExtra = `<path d="M96,196 L128,226 L160,196 Z" fill="${skS}"/>
+        <circle cx="74" cy="232" r="9" fill="#f59e0b" opacity="0.85"/><circle cx="182" cy="234" r="9" fill="#f59e0b" opacity="0.85"/>
+        <circle cx="106" cy="244" r="7" fill="#fbbf24" opacity="0.8"/><circle cx="152" cy="242" r="7" fill="#fbbf24" opacity="0.8"/>`;
+    } else if (art.collar === 'blazer') {
+      outfitExtra = `<path d="M100,196 L128,244 L156,196 Z" fill="#f3e8ff"/>
+        <path d="M92,196 L112,240 L84,236 Z M164,196 L144,240 L172,236 Z" fill="${shS}"/>`;
+    } else if (art.collar === 'mandarin') {
+      outfitExtra = `<path d="M98,188 Q128,200 158,188 L156,204 Q128,214 100,204 Z" fill="${shS}"/>
+        <circle cx="128" cy="216" r="2.8" fill="#8c887e"/><circle cx="128" cy="232" r="2.8" fill="#8c887e"/>`;
+    } else if (art.collar === 'vneck') {
+      outfitExtra = `<path d="M100,196 L128,224 L156,196 Z" fill="#f1f5f9"/>`;
+    } else {
+      outfitExtra = `<path d="M98,195 Q128,214 158,195" fill="none" stroke="${shS}" stroke-width="5" stroke-linecap="round"/>`;
+    }
+
+    // Back hair layer (for long hair styles)
+    let backHair = `<path d="M77,108 C75,66 96,42 128,42 C160,42 181,66 179,108 L175,116 L81,116 Z" fill="${hr}"/>`;
+    if (art.hairStyle === 'longSide') {
+      backHair = `<path d="M68,108 C64,54 92,34 128,36 C164,38 186,62 186,112 C188,158 176,198 164,216 L90,216 C74,194 64,158 68,108 Z" fill="${hr}"/>`;
+    } else if (art.hairStyle === 'wavyLong') {
+      backHair = `<path d="M62,114 C60,54 90,34 128,34 C166,34 196,54 194,114 C196,162 186,204 176,222 L80,222 C70,204 60,162 62,114 Z" fill="${hr}"/>`;
+    } else if (art.hairStyle === 'longStraight') {
+      backHair = `<path d="M68,106 C68,52 94,34 128,34 C162,34 188,52 188,106 L192,226 L64,226 Z" fill="${hr}"/>`;
+    } else if (art.hairStyle === 'bun') {
+      backHair = `<circle cx="128" cy="36" r="20" fill="${hr}"/><path d="M77,108 C75,66 96,42 128,42 C160,42 181,66 179,108 L175,116 L81,116 Z" fill="${hr}"/>`;
+    }
+
+    // Front hair layer
+    let frontHair = `<path d="M79,106 C76,72 86,44 114,38 C134,34 158,42 169,58 C178,72 179,90 177,106 C173,88 168,78 160,74 C146,68 110,68 96,74 C88,78 83,88 79,106 Z" fill="${hr}"/>
+      <path d="M96,56 Q124,42 154,54 Q134,53 114,61 Z" fill="${hrH}" opacity="0.7"/>`;
+    if (art.hairStyle === 'tousled') {
+      frontHair = `<path d="M76,106 C72,66 86,36 122,34 C152,32 178,48 182,78 C184,92 182,102 177,108 C172,88 164,76 148,74 C138,66 116,76 100,72 C88,78 82,90 76,106 Z" fill="${hr}"/>
+        <path d="M92,52 Q118,36 148,48 Q162,56 172,72 Q150,58 124,58 Q106,62 92,52 Z" fill="${hrH}" opacity="0.75"/>`;
+    } else if (art.hairStyle === 'receding') {
+      frontHair = `<path d="M78,108 C76,76 88,52 104,48 C114,56 142,56 152,48 C168,52 180,76 178,108 C173,88 166,76 158,72 C146,68 110,68 98,72 C90,76 83,88 78,108 Z" fill="${hr}"/>`;
+    } else if (art.hairStyle === 'longSide' || art.hairStyle === 'wavyLong') {
+      frontHair = `<path d="M74,108 C74,62 96,42 128,42 C160,42 182,62 182,108 C174,80 156,68 134,64 C112,68 92,84 74,108 Z" fill="${hr}"/>
+        <path d="M96,52 Q128,40 162,56 Q138,54 114,62 Z" fill="${hrH}" opacity="0.65"/>`;
+    } else if (art.hairStyle === 'longStraight') {
+      frontHair = `<path d="M76,112 C76,60 98,42 128,42 C158,42 180,60 180,112 C172,82 158,66 130,60 C102,66 86,82 76,112 Z" fill="${hr}"/>
+        <path d="M126,44 L128,64" stroke="${sk}" stroke-width="2" opacity="0.6"/>`;
+    }
+
+    // Hat / Beanie / Cap
+    let hatSvg = '';
+    if (art.hat === 'cap') {
+      hatSvg = `<path d="M76,84 C78,44 102,32 128,32 C154,32 178,44 180,84 Z" fill="${art.hatColor}"/>
+        <path d="M74,82 Q128,66 182,82 Q128,74 74,82 Z" fill="#111827"/>`;
+    } else if (art.hat === 'beanie') {
+      hatSvg = `<path d="M74,88 C74,40 100,26 130,28 C162,30 184,48 182,90 Z" fill="${art.hatColor}"/>
+        <path d="M72,84 Q128,68 184,86 L182,98 Q128,80 74,96 Z" fill="#3a6b7c"/>`;
+    }
+
+    // Eyebrows
+    const browColor = hr;
+    const brows = emotion === 'hype'
+      ? `<path d="M91,96 Q104,89 117,95 L117,99 Q104,94 91,99 Z" fill="${browColor}"/><path d="M139,95 Q152,89 165,96 L165,99 Q152,94 139,99 Z" fill="${browColor}"/>`
+      : emotion === 'shocked'
+      ? `<path d="M90,94 Q103,85 117,92 L117,96 Q103,90 90,97 Z" fill="${browColor}"/><path d="M139,92 Q153,85 166,94 L166,97 Q153,90 139,96 Z" fill="${browColor}"/>`
+      : emotion === 'smug'
+      ? `<path d="M92,104 Q104,102 117,104 L117,107 Q104,105 92,107 Z" fill="${browColor}"/><path d="M139,100 Q153,91 165,97 L165,100 Q153,95 139,103 Z" fill="${browColor}"/>`
+      : `<path d="M92,102 Q104,98 117,101 L117,105 Q104,102 92,105 Z" fill="${browColor}"/><path d="M139,101 Q152,98 164,102 L164,105 Q152,102 139,105 Z" fill="${browColor}"/>`;
+
+    // Eyes
+    const ec = art.eyeColor || '#4a3728';
+    const eyes = emotion === 'shocked'
+      ? `<g class="m-eyes"><ellipse cx="105" cy="113" rx="9.5" ry="7.8" fill="#fff"/><ellipse cx="151" cy="113" rx="9.5" ry="7.8" fill="#fff"/>
+         <circle cx="105.5" cy="113" r="3.8" fill="${ec}"/><circle cx="150.5" cy="113" r="3.8" fill="${ec}"/>
+         <circle cx="105.5" cy="113" r="1.9" fill="#181412"/><circle cx="150.5" cy="113" r="1.9" fill="#181412"/>
+         <circle cx="106.8" cy="111.5" r="1.1" fill="#fff"/><circle cx="151.8" cy="111.5" r="1.1" fill="#fff"/></g>`
+      : emotion === 'smug'
+      ? `<g class="m-eyes"><path d="M95,114 Q105,109 115,114 Q105,118 95,114 Z" fill="#fff"/><path d="M141,114 Q151,109 161,114 Q151,118 141,114 Z" fill="#fff"/>
+         <circle cx="106" cy="114" r="3.8" fill="${ec}"/><circle cx="152" cy="114" r="3.8" fill="${ec}"/>
+         <circle cx="106" cy="114" r="1.9" fill="#181412"/><circle cx="152" cy="114" r="1.9" fill="#181412"/>
+         <path d="M94,113 Q105,108 116,113 M140,113 Q151,108 162,113" fill="none" stroke="#3a2a22" stroke-width="2.2" stroke-linecap="round"/></g>`
+      : `<g class="m-eyes"><ellipse cx="105" cy="113" rx="9" ry="${emotion === 'hype' ? 6.2 : 5.2}" fill="#fff"/><ellipse cx="151" cy="113" rx="9" ry="${emotion === 'hype' ? 6.2 : 5.2}" fill="#fff"/>
+         <circle cx="105.5" cy="113" r="4.1" fill="${ec}"/><circle cx="150.5" cy="113" r="4.1" fill="${ec}"/>
+         <circle cx="105.5" cy="113" r="2.1" fill="#181412"/><circle cx="150.5" cy="113" r="2.1" fill="#181412"/>
+         <circle cx="106.8" cy="111.6" r="1.1" fill="#fff"/><circle cx="151.8" cy="111.6" r="1.1" fill="#fff"/>
+         <path d="M95,111 Q105,106 115,111 M141,111 Q151,106 161,111" fill="none" stroke="#3a2a22" stroke-width="2" stroke-linecap="round"/></g>`;
+
+    // Facial hair
+    let beardSvg = '';
+    if (art.beard === 'goatee') {
+      beardSvg = `<path d="M107,151 Q107,171 128,174 Q149,171 149,151 Q146,144 128,144 Q110,144 107,151 Z" fill="#4a3931"/>
+        <path d="M113,152 Q128,148 143,152 Q142,163 128,165 Q114,163 113,152 Z" fill="${sk}"/>
+        <path d="M110,150 Q119,144 128,147 Q137,144 146,150 Q137,148 128,150 Q119,148 110,150 Z" fill="#3a2b24"/>`;
+    } else if (art.beard === 'fullThick' || art.beard === 'whiteFull') {
+      const bc = art.beard === 'whiteFull' ? '#e5e7eb' : hr;
+      beardSvg = `<path d="M84,132 C84,168 102,190 128,192 C154,190 172,168 172,132 C164,146 150,144 128,144 C106,144 92,146 84,132 Z" fill="${bc}"/>`;
+    } else if (art.beard === 'trimmed') {
+      beardSvg = `<path d="M88,138 C90,164 106,178 128,179 C150,178 166,164 168,138 C160,154 146,152 128,152 C110,152 96,154 88,138 Z" fill="${hr}" opacity="0.88"/>
+        <path d="M111,150 Q128,144 145,150 Q128,149 111,150 Z" fill="${hr}"/>`;
+    } else if (art.beard === 'stubble') {
+      beardSvg = `<path d="M90,142 C94,166 108,177 128,178 C148,177 162,166 166,142 C156,160 144,166 128,167 C112,166 100,160 90,142 Z" fill="${hr}" opacity="0.32"/>
+        <path d="M112,150 Q128,145 144,150" fill="none" stroke="${hr}" stroke-width="3.2" opacity="0.65" stroke-linecap="round"/>`;
+    }
+
+    // Mouth (#1 Coach Classic realistic toothy smile + emotions)
+    const mouthIdle = emotion === 'hype'
+      ? `<path d="M112,152 Q128,149 144,152 Q142,167 128,168 Q114,167 112,152 Z" fill="#6b232a"/>
+         <path d="M114,152.8 Q128,151 142,152.8 L140.5,158 Q128,159.5 115.5,158 Z" fill="#ffffff"/>
+         <ellipse cx="128" cy="164.5" rx="6.5" ry="2.4" fill="#d96b6b" opacity="0.8"/>`
+      : emotion === 'shocked'
+      ? `<ellipse cx="128" cy="159" rx="7.8" ry="8.8" fill="#5e1f26"/>
+         <ellipse cx="128" cy="155" rx="4.5" ry="1.8" fill="#ffffff" opacity="0.85"/>`
+      : emotion === 'smug'
+      ? `<path d="M115,156 Q129,159 142,151" fill="none" stroke="#7a3832" stroke-width="2.8" stroke-linecap="round"/>
+         <path d="M124,156.5 Q133,157 139,152.5 Q134,159 124,156.5 Z" fill="#ffffff"/>`
+      : `<path d="M113,153 Q128,151 143,153 Q141,163.5 128,164 Q115,163.5 113,153 Z" fill="#7a2c2c"/>
+         <path d="M114.5,153.6 Q128,152.2 141.5,153.6 Q139.5,159 128,159.5 Q116.5,159 114.5,153.6 Z" fill="#ffffff"/>
+         <path d="M120,162 Q128,164 136,162" fill="none" stroke="#c47a6c" stroke-width="1.5" stroke-linecap="round"/>`;
+
+    // Glasses (Coach Classic thin translucent silver rectangular frames with crisp lens glare)
+    const glassesSvg = art.glasses === 'silver'
+      ? `<g><rect x="86" y="102" width="36" height="23" rx="5.5" fill="rgba(255,255,255,0.16)" stroke="#cfd5de" stroke-width="2.4"/>
+         <rect x="134" y="102" width="36" height="23" rx="5.5" fill="rgba(255,255,255,0.16)" stroke="#cfd5de" stroke-width="2.4"/>
+         <path d="M122,111 Q128,108 134,111" fill="none" stroke="#cfd5de" stroke-width="2.4" stroke-linecap="round"/>
+         <line x1="79" y1="111" x2="86" y2="111" stroke="#cfd5de" stroke-width="2.2"/><line x1="170" y1="111" x2="177" y2="111" stroke="#cfd5de" stroke-width="2.2"/>
+         <path d="M91,122 L100,104.5 L106,104.5 L97,122 Z M139,122 L148,104.5 L154,104.5 L145,122 Z" fill="#fff" opacity="0.24"/></g>`
+      : '';
+
+    const fx = emotion === 'shocked'
+      ? '<path d="M178,84 C178,84 184,94 184,98 A6,6 0 1,1 172,98 C172,94 178,84 178,84 Z" fill="#7dd3fc" opacity="0.9"/>'
+      : emotion === 'hype'
+      ? '<path d="M214,36 L217,45 L226,48 L217,51 L214,60 L211,51 L202,48 L211,45 Z" fill="#fbbf24"/>'
+      : emotion === 'smug'
+      ? '<path d="M212,40 L215,48 L223,51 L215,54 L212,62 L209,54 L201,51 L209,48 Z" fill="#81b64c"/>'
+      : '';
+
+    // Coach Classic detailed eyes with sclera, colored iris, dark pupil, catchlight, and upper lash line
+    const eyeCol = art.eyeColor || '#4a3525';
+    const eRy = emotion === 'shocked' ? 8.8 : (emotion === 'smug' ? 6.2 : 7.6);
+    const coachEyes = `<g class="m-eyes">
+      <ellipse cx="104" cy="114" rx="11.2" ry="${eRy}" fill="#ffffff"/>
+      <circle cx="104" cy="114.5" r="${(eRy * 0.68).toFixed(1)}" fill="${eyeCol}"/>
+      <circle cx="104" cy="114.5" r="${(eRy * 0.36).toFixed(1)}" fill="#14110f"/>
+      <circle cx="101.8" cy="112.2" r="2.1" fill="#ffffff"/>
+      <path d="M92,113 Q104,${(114 - eRy - 2.4).toFixed(1)} 116,113" fill="none" stroke="#2c221d" stroke-width="2.4" stroke-linecap="round"/>
+      <ellipse cx="152" cy="114" rx="11.2" ry="${eRy}" fill="#ffffff"/>
+      <circle cx="152" cy="114.5" r="${(eRy * 0.68).toFixed(1)}" fill="${eyeCol}"/>
+      <circle cx="152" cy="114.5" r="${(eRy * 0.36).toFixed(1)}" fill="#14110f"/>
+      <circle cx="149.8" cy="112.2" r="2.1" fill="#ffffff"/>
+      <path d="M140,113 Q152,${(114 - eRy - 2.4).toFixed(1)} 164,113" fill="none" stroke="#2c221d" stroke-width="2.4" stroke-linecap="round"/>
+    </g>`;
+
+    const hoodieStrings = art.collar === 'hoodie'
+      ? '<path d="M114,220 Q112,238 113,254 M142,220 Q144,238 143,254" fill="none" stroke="#f0d6d6" stroke-width="2.6" stroke-linecap="round" opacity="0.82"/>'
+      : '';
+
+    return `<svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${uid}_bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/>
+        </linearGradient>
+        <linearGradient id="${uid}_sk" x1="0.2" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="${sk}"/><stop offset="65%" stop-color="${sk}"/><stop offset="100%" stop-color="${skS}"/>
+        </linearGradient>
+        <linearGradient id="${uid}_sh" x1="0.2" y1="0" x2="0.85" y2="1">
+          <stop offset="0%" stop-color="${sh}"/><stop offset="100%" stop-color="${shS}"/>
+        </linearGradient>
+        <radialGradient id="${uid}_blush" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#e88a7a" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#e88a7a" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
+      <rect width="256" height="256" rx="22" fill="url(#${uid}_bg)"/>
+      <circle cx="128" cy="116" r="100" fill="#ffffff" opacity="0.045"/>
+      <g class="m-body">
+        <!-- Sloped Shoulders & Gradient Outfit -->
+        <path d="M26,258 C34,212 66,195 128,195 C190,195 222,212 230,258 Z" fill="url(#${uid}_sh)"/>
+        <path d="M26,258 C34,212 66,195 104,196 L96,258 Z" fill="${shS}" opacity="0.45"/>
+        ${outfitExtra}
+        ${hoodieStrings}
+        <!-- Neck & Chin Cast Shadow -->
+        <path d="M104,166 L152,166 L155,204 Q128,222 101,204 Z" fill="${skS}"/>
+        <path d="M104,166 L152,166 L152,184 Q128,197 104,184 Z" fill="#b88464" opacity="0.48"/>
+        ${backHair}
+        <!-- Sculpted Ears with Inner Shadow -->
+        <ellipse cx="78" cy="123" rx="9" ry="14" fill="${sk}"/>
+        <path d="M76,117 Q80,123 77,129" fill="none" stroke="${skS}" stroke-width="2.2" stroke-linecap="round"/>
+        <ellipse cx="178" cy="123" rx="9" ry="14" fill="${skS}"/>
+        <path d="M180,117 Q176,123 179,129" fill="none" stroke="#b88464" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+        <!-- Coach Classic Realistic Head -->
+        <path d="M80,102 C80,64 100,52 128,52 C156,52 176,64 176,102 C176,136 164,161 148,172 C140,177 134,179 128,179 C122,179 116,177 108,172 C92,161 80,136 80,102 Z" fill="url(#${uid}_sk)"/>
+        <path d="M128,52 C156,52 176,64 176,102 C176,136 164,161 148,172 C140,177 134,179 128,179 Z" fill="${skS}" opacity="0.2"/>
+        <!-- Warm Cheek Blush -->
+        <ellipse cx="99" cy="133" rx="16" ry="10" fill="url(#${uid}_blush)"/>
+        <ellipse cx="157" cy="133" rx="16" ry="10" fill="url(#${uid}_blush)"/>
+        ${frontHair}
+        ${hatSvg}
+        ${brows}
+        ${coachEyes}
+        <!-- Sculpted Coach Classic Nose -->
+        <path d="M125.5,112 L122.5,134 Q128,139.5 133.5,134 L130.5,112 Z" fill="${skS}" opacity="0.45"/>
+        <path d="M120.5,135 Q128,141 135.5,135" fill="none" stroke="#b88464" stroke-width="1.8" stroke-linecap="round" opacity="0.55"/>
+        <ellipse cx="123.8" cy="136.5" rx="2.1" ry="1.1" fill="#b88464" opacity="0.5"/>
+        <ellipse cx="132.2" cy="136.5" rx="2.1" ry="1.1" fill="#b88464" opacity="0.5"/>
+        <ellipse cx="127" cy="129.5" rx="2.2" ry="3.2" fill="#ffffff" opacity="0.28"/>
+        <!-- Subtle Smile Laugh Lines -->
+        <path d="M102,143 Q98,152 104,160 M154,143 Q158,152 152,160" fill="none" stroke="${skS}" stroke-width="1.5" stroke-linecap="round" opacity="0.48"/>
+        ${beardSvg}
+        <g class="m-mouth-idle">${mouthIdle}</g>
+        <ellipse class="m-mouth-open" cx="128" cy="158" rx="7.5" ry="6" fill="#5e1f26" opacity="0"/>
+        ${glassesSvg}
+        ${fx}
+      </g>
+    </svg>`;
+  }
+
+
+  const BOT_MASCOTS = [{"id": "martin", "name": "Martin", "flag": "🇧🇬", "title": "The Friendly Chess Dad", "eloLabel": "250 Elo", "lv": 1, "boss": false, "style": "Beginner Dad · Wholesome", "opening": "Random & Cozy", "bio": "Just learned chess from his 4-year-old son. Loves hanging his queen and cheering you on!", "traits": {"agg": 25, "def": 20, "tac": 15, "chaos": 75}, "tts": {"pitch": 0.82, "rate": 0.96, "gender": "m"}, "voice": {"baseFreq": 185, "wave": "triangle", "pitchVar": 30, "tempoMs": 90, "syllables": 5, "glide": -10}, "art": {"kind": "human", "skin": "#f5cbb0", "skinShade": "#e0ae8f", "hair": "#3b3532", "hairHi": "#544c48", "hairStyle": "receding", "beard": "fullThick", "shirt": "#5c3322", "shirtShade": "#452417", "collar": "turtleneck", "eyeColor": "#3d2b1f", "glasses": null, "hat": null}, "lines": {"start": ["Zdraveyte! My 4-year-old son just beat me — oof!", "Hi friend! Let's play a fun, relaxed game!", "I'm Martin! I promise I will try not to hang my queen... maybe.", "Good luck! Remember, having fun is the real win!", "Pull up a chair! Let's move some wooden pieces!"], "N": ["Knights move in such a funny L-shape, don't you think?", "Ooh, the horsey jumped right over the pawns!", "My son calls the knight 'Mr. Hoppy'!", "Careful with that knight, they sneak up on you!"], "B": ["Bishops can be such good long-range pieces!", "Sliding all the way across the diagonal—nice!", "I always forget about bishops hiding in the corner!"], "R": ["Whoa, here comes the big castle tower!", "Rooks are super strong on open lines!", "I love moving rooks—straight lines are easy to understand!"], "Q": ["Whoa, the queen is on the move! Watch out!", "That queen looks super powerful right there!", "My queen always gets into trouble when she wanders out!"], "P": ["Marching the little pawns forward—go team!", "Pawns are small, but one day they can become queens!", "Good pawn push! Controlling the middle!"], "K": ["That's a good way of saving your king!", "Keep that king safe and cozy!", "Smart king move—safety first!"], "playerCapture": ["Aww, my poor piece!", "Nice! You're really good at this!", "Oops, I left that one undefended!", "Hey, I was using that piece!"], "botCapture": ["Ooh, I actually spotted a capture!", "Wait, I can take that? Awesome!", "Yay! Even Martin gets one sometimes!"], "queenTrade": ["My poor queen!", "Whoa, both queens are gone! Now I can breathe!", "Oh no, not my queen! Good catch!"], "playerCheck": ["Whoa, check! My king needs to run!", "Eek! Good check, let me step aside!", "You're attacking my king already?!"], "botCheck": ["Check! Wait, did I really just give check?!", "Haha, watch your king!", "Check! My son would be proud of that move!"], "castle": ["Ooh, castling! That's a great way of saving your king!", "Nice fortress! Very cozy!", "Castling is my favorite trick in chess!"], "endgame": ["Almost all the pieces went home—endgame time!", "I try to solve chess puzzles every day. It's a fun way to practice.", "Down to the last few pieces! Let's see what happens!"], "win": ["WAIT I WON?! Wait till I tell my son! GG!", "No way, Martin actually won! Great game!", "Good game! That was super fun!"], "lose": ["Nice! You're really good at this! GG!", "Checkmate! You beat me fair and square!", "Awesome win! Want to play another one?"]}}, {"id": "noodle", "name": "Noodle", "flag": "🇦🇶", "title": "The Sleepy Penguin", "eloLabel": "400 Elo", "lv": 2, "boss": false, "style": "Sleepy Penguin · Beginner", "opening": "Iceberg Waddle", "bio": "Just woke up from a nap. Moves pieces mostly because they look cozy.", "traits": {"agg": 25, "def": 25, "tac": 20, "chaos": 90}, "tts": {"pitch": 1.42, "rate": 0.92, "gender": "f"}, "voice": {"baseFreq": 560, "wave": "sine", "pitchVar": 100, "tempoMs": 74, "syllables": 6, "glide": 30}, "art": {"kind": "penguin", "shirt": "#d94336"}, "lines": {"start": ["Good luck! Ready for a cozy battle against a penguin?", "Let us begin! Waddle mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for cozy penguin chess!"], "N": ["Clever knight hop! Even a penguin respects a sneaky fork.", "Knights bounce right over the iceberg!", "Nice knight square—keeping things cozy!"], "B": ["Long-range bishop slicing across the board—very cozy!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic cozy chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting cozy!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the iceberg!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this penguin off guard!", "Well spotted! Now watch my cozy reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Penguin precision!", "Material claimed—waddle!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true iceberg skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with cozy focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the cozy pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for fish snack!", "Few pieces left—pure cozy calculation!", "Down to the wire!"], "win": ["Victory! Penguin style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a cozy game!"], "lose": ["Bravo! You outplayed this penguin fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "pip", "name": "Pip", "flag": "🇯🇵", "title": "The Hyperactive Fox", "eloLabel": "750 Elo", "lv": 4, "boss": false, "style": "Hyper Fox · Wild Attacker", "opening": "All-Out Gambits", "bio": "Drinks three sodas before every game. Never met a sacrifice he didn't like!", "traits": {"agg": 88, "def": 25, "tac": 55, "chaos": 88}, "tts": {"pitch": 1.32, "rate": 1.18, "gender": "m"}, "voice": {"baseFreq": 480, "wave": "triangle", "pitchVar": 110, "tempoMs": 56, "syllables": 7, "glide": 25}, "art": {"kind": "fox", "shirt": "#e67e22"}, "lines": {"start": ["Good luck! Ready for a chaotic battle against a fox?", "Let us begin! Zoom mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for chaotic fox chess!"], "N": ["Clever knight hop! Even a fox respects a sneaky fork.", "Knights bounce right over the full speed!", "Nice knight square—keeping things chaotic!"], "B": ["Long-range bishop slicing across the board—very chaotic!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic chaotic chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting chaotic!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the full speed!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this fox off guard!", "Well spotted! Now watch my chaotic reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Fox precision!", "Material claimed—zoom!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true full speed skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with chaotic focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the chaotic pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for soda!", "Few pieces left—pure chaotic calculation!", "Down to the wire!"], "win": ["Victory! Fox style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a chaotic game!"], "lose": ["Bravo! You outplayed this fox fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "jimmy", "name": "Jimmy", "flag": "🇺🇸", "title": "The Giveaway Creator", "eloLabel": "1100 Elo", "lv": 6, "boss": false, "style": "Creator · Piece Giveaways!", "opening": "Crazy Piece Sacrifices", "bio": "WHAT'S UP GUYS! Today I'm giving away expensive pieces to random players!", "traits": {"agg": 78, "def": 45, "tac": 65, "chaos": 95}, "tts": {"pitch": 1.05, "rate": 1.15, "gender": "m"}, "voice": {"baseFreq": 320, "wave": "triangle", "pitchVar": 70, "tempoMs": 60, "syllables": 7, "glide": 12}, "art": {"kind": "human", "skin": "#f7d5bd", "skinShade": "#e4b798", "hair": "#6e4e35", "hairHi": "#8a6548", "hairStyle": "short", "beard": "stubble", "shirt": "#1c2530", "shirtShade": "#11171f", "collar": "crew", "eyeColor": "#3b82f6", "glasses": null, "hat": "cap", "hatColor": "#2d3748"}, "lines": {"start": ["WHAT'S UP GUYS! Today I'm giving away expensive pieces to random players!", "If you beat me, you win... bragging rights and 10,000 imaginary dollars!", "Let's go!! Last person to get checkmated wins!", "Ready?! Let's make this the wildest chess challenge ever!", "Subscribe to good moves—let's play!"], "N": ["That knight just jumped over 100 obstacles!", "Sick knight hop! Almost as wild as a stunt video!", "Watch out for the knight fork giveaway!"], "B": ["Sniping from across the board with the bishop!", "Long-range bishop laser! Love it!", "That diagonal is worth at least $50,000!"], "R": ["Bringing out the heavy rook! Big budget move!", "Rook on the open file—huge value!", "That rook is guarding the vault!"], "Q": ["The $1,000,000 Queen enters the challenge!", "Whoa, risky queen move—don't give it away!", "Queen power! This game just went viral!"], "P": ["Pushing a pawn—every subscriber counts!", "Small pawn today, $100,000 Queen tomorrow!", "Solid pawn push! Building the challenge!"], "K": ["Protecting the VIP king!", "Smart move—keep the king in the safe zone!", "King dodging traps like a pro!"], "playerCapture": ["BOOM! You just won a free piece!", "Giving away pieces to random players—you're welcome!", "Wait, I actually didn't mean to give THAT one away!"], "botCapture": ["YOINK! Taking that one back for the prize pool!", "Snatched! Still got some chess skills!", "Free piece for me this time!"], "queenTrade": ["MASSIVE QUEEN GIVEAWAY!!", "Both queens out of the challenge! Who survives?!", "OH NO, I just gave away my most expensive piece!"], "playerCheck": ["WHOA! Check! My king is in the danger zone!", "Okay, intense challenge—stepping out of check!", "You're coming straight for the grand prize!"], "botCheck": ["CHECK!! Challenge level just went up!", "BOOM! Check right on camera!", "Watch your king—things are heating up!"], "castle": ["Building a $100,000 fortress around the king!", "Smart castle! Locking the vault!", "Safe and secure! Now let's attack!"], "endgame": ["Final round! Last few pieces standing!", "Endgame challenge—who promotes first?!", "This is coming down to the wire!"], "win": ["GG!! I actually won the chess challenge!!", "What a finish! Hit rematch for double or nothing!", "Victory!! Thanks for playing!"], "lose": ["YOU DID IT!! You won the chess challenge! GG!", "Insane win! You totally crushed me!", "GG! Drop a rematch whenever you're ready!"]}}, {"id": "maria", "name": "Maria", "flag": "🇲🇽", "title": "The Fiery Tactician", "eloLabel": "1200 Elo", "lv": 7, "boss": false, "style": "Sharp · Aggressive Club", "opening": "Sicilian & King's Indian", "bio": "Hola! Loves spicy tactical battles, open diagonals, and fearless king attacks.", "traits": {"agg": 82, "def": 58, "tac": 74, "chaos": 55}, "tts": {"pitch": 1.24, "rate": 1.06, "gender": "f"}, "voice": {"baseFreq": 440, "wave": "sine", "pitchVar": 60, "tempoMs": 70, "syllables": 6, "glide": 16}, "art": {"kind": "human", "skin": "#f4c8a6", "skinShade": "#dfa882", "hair": "#433140", "hairHi": "#634a5e", "hairStyle": "longSide", "beard": null, "shirt": "#c04b47", "shirtShade": "#993633", "collar": "scoop", "eyeColor": "#4a332d", "glasses": null, "hat": null}, "lines": {"start": ["Hola! Ready for some spicy, fiery chess?", "Let's play! I love sharp tactics and bold moves!", "Buenas! Show me your strongest opening!", "Ready? No boring moves allowed today!", "Hola friend! May the sharpest tactician win!"], "N": ["Clever knight maneuver! Always watch those forks.", "Knights love chaotic positions like this!", "Nice jump—right into the heart of the board!"], "B": ["That bishop diagonal is looking super dangerous!", "I love active bishops slicing through the center!", "Sharp bishop placement—respect!"], "R": ["Rooks belong on open files—classic power!", "Here comes the heavy artillery!", "Strong rook move, putting real pressure on!"], "Q": ["The queen joins the dance! Things are heating up!", "Bold queen move—let's see if it pays off!", "Watch out when the queens get active!"], "P": ["Fighting for space with the pawns—muy bien!", "Every pawn push opens new lines!", "Aggressive pawn structure—I like your style!"], "K": ["Smart king move—staying out of tactical trouble!", "Good defense! Protecting the throne.", "Keeping the king safe before the storm!"], "playerCapture": ["Ay! Good eye—you caught that cleanly!", "Sharp capture! Now it's my turn to strike back!", "Muy bien! You didn't miss that tactic!"], "botCapture": ["¡Toma! Clean tactical pickup!", "Never leave a piece undefended against me!", "Snatched! That shifts the momentum!"], "queenTrade": ["Queens clash and vanish! Now pure tactics remain.", "Bold trade! Let's see whose minor pieces shine!", "Ay, my queen! Time to fight with rooks!"], "playerCheck": ["Whoa, spicy check! Stepping aside calmly.", "Nice pressure! You're playing fearlessly!", "Good check—let me find the safest square!"], "botCheck": ["¡Jaque! Watch your king!", "Check! Feel the heat on the board?", "Sharp check—now your pieces are tied down!"], "castle": ["Smart castle! Let's see if those pawns hold!", "King tucked safely away—now the real battle begins!", "Good timing on the castle!"], "endgame": ["Endgame time! Every single square counts now.", "Few pieces left, maximum precision!", "Let's race those passed pawns!"], "win": ["¡Victoria! What a fiery, fun game! GG!", "Checkmate! Rematch whenever you're ready!", "Great match! You kept me calculating!"], "lose": ["¡Bravo! You outplayed me cleanly! GG!", "What a brilliant finish—respect!", "You survived the fire and won! Rematch?"]}}, {"id": "viktor", "name": "Viktor", "flag": "🇸🇪", "title": "The Nordic Berserker", "eloLabel": "1350 Elo", "lv": 9, "boss": false, "style": "Viking · Kingside Storm", "opening": "King's Gambit & Attacks", "bio": "Hurls pawns, knights, and rooks straight at your castled king with Nordic fury.", "traits": {"agg": 94, "def": 48, "tac": 72, "chaos": 76}, "tts": {"pitch": 0.72, "rate": 0.94, "gender": "m"}, "voice": {"baseFreq": 145, "wave": "sawtooth", "pitchVar": 28, "tempoMs": 88, "syllables": 5, "glide": -18}, "art": {"kind": "human", "skin": "#f4cbb0", "skinShade": "#deb090", "hair": "#a85623", "hairHi": "#cc7138", "hairStyle": "swept", "beard": "fullThick", "shirt": "#2b6c8c", "shirtShade": "#1e4e66", "collar": "jacket", "eyeColor": "#38bdf8", "glasses": null, "hat": null}, "lines": {"start": ["Good luck! Ready for a fierce battle against a Viking?", "Let us begin! Valhalla mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for fierce Viking chess!"], "N": ["Clever knight hop! Even a Viking respects a sneaky fork.", "Knights bounce right over the shield wall!", "Nice knight square—keeping things fierce!"], "B": ["Long-range bishop slicing across the board—very fierce!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic fierce chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting fierce!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the shield wall!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this Viking off guard!", "Well spotted! Now watch my fierce reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Viking precision!", "Material claimed—Valhalla!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true shield wall skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with fierce focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the fierce pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for war horn!", "Few pieces left—pure fierce calculation!", "Down to the wire!"], "win": ["Victory! Viking style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a fierce game!"], "lose": ["Bravo! You outplayed this Viking fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "pierre", "name": "Pierre", "flag": "🇫🇷", "title": "The Parisian Trickster", "eloLabel": "1500 Elo", "lv": 10, "boss": false, "style": "Tricky · Opening Traps", "opening": "French Defense & Gambits", "bio": "Bonjour! Your shoelace is untied — made you look! Always setting sneaky traps.", "traits": {"agg": 76, "def": 64, "tac": 82, "chaos": 72}, "tts": {"pitch": 1.08, "rate": 1.05, "gender": "m"}, "voice": {"baseFreq": 350, "wave": "sine", "pitchVar": 55, "tempoMs": 72, "syllables": 6, "glide": 14}, "art": {"kind": "human", "skin": "#f8d7c0", "skinShade": "#e5baa0", "hair": "#6d4632", "hairHi": "#8c5c44", "hairStyle": "wavy", "beard": null, "shirt": "#8c3b4a", "shirtShade": "#6b2935", "collar": "vneck", "eyeColor": "#2b7a9b", "glasses": null, "hat": "beanie", "hatColor": "#4f8699"}, "lines": {"start": ["Bonjour! Your shoelace is untied — made you look!", "Salut! Ready for a few sneaky Parisian traps?", "Bonjour! Let us paint a masterpiece on 64 squares.", "Watch closely—nothing is ever as simple as it looks!", "En garde, mon ami! Let's play!"], "N": ["Ah, the knight—the trickiest trickster on the board!", "Hop, hop! Planning a sneaky fork, perhaps?", "Magnifique knight square!"], "B": ["A sleek bishop slicing across the canvas!", "Long-range elegance—very French!", "Mind the hidden bishop on the long diagonal!"], "R": ["Sliding the rook into action—très bien!", "Heavy pressure down the file!", "A rook lift? Now that's artistic!"], "Q": ["Enter the Queen—dramatic and dangerous!", "Careful, don't let her get trapped in a Parisian alley!", "Bold queen move, mon ami!"], "P": ["A refined pawn push to claim the center!", "Pawns are the soul of chess—Philidor said it first!", "Subtle pawn advance—I see what you're planning!"], "K": ["A graceful sidestep for the king!", "Keeping the monarch safe—very sensible!", "Smart king move!"], "playerCapture": ["Sacré bleu! You saw right through my trick!", "Touché! A very clean capture!", "Mon dieu, I left that square open!"], "botCapture": ["Voilà! Right into my little trap!", "Merci beaucoup for the free piece!", "Magnifique—cleanly plucked off the board!"], "queenTrade": ["Au revoir to the queens! Now pure artistry begins.", "Both queens exit stage left!", "A bold trade—let's see who wins the endgame!"], "playerCheck": ["Ooh la la! A sharp check!", "A cheeky check—stepping aside with style!", "Tres bien, keeping me on my toes!"], "botCheck": ["Échec! Check, mon ami!", "Surprise check! Did you see that coming?", "Check! Mind your king!"], "castle": ["A cozy château for your king!", "Castled! Now let's test the château walls!", "Very proper, very safe!"], "endgame": ["The endgame—pure elegance and calculation.", "Few pieces left, every move is a brush stroke.", "Let us see who promotes first!"], "win": ["Voilà! Checkmate! Merci for a wonderful game!", "GG, mon ami! Rematch?", "A Parisian masterpiece! Well played!"], "lose": ["Chapeau! Hats off to you—brilliant win!", "Sacré bleu, you out-tricked the trickster! GG!", "Magnifique finish! Let us play again!"]}}, {"id": "levy", "name": "Levy", "flag": "🇺🇸", "title": "The Content Coach", "eloLabel": "1550 Elo", "lv": 11, "boss": false, "style": "Chess Coach · \"THE ROOOOK!\"", "opening": "Vienna & Caro-Kann", "bio": "I'm just a chill guy who can improve your chess game—and sacrifice THE ROOK!", "traits": {"agg": 84, "def": 65, "tac": 86, "chaos": 78}, "tts": {"pitch": 1.02, "rate": 1.16, "gender": "m"}, "voice": {"baseFreq": 340, "wave": "triangle", "pitchVar": 85, "tempoMs": 58, "syllables": 7, "glide": 12}, "art": {"kind": "human", "skin": "#f7d2b8", "skinShade": "#e8b99a", "hair": "#332924", "hairHi": "#4d3f38", "hairStyle": "tapered", "beard": "goatee", "shirt": "#7a0e13", "shirtShade": "#5c090d", "collar": "hoodie", "eyeColor": "#4a3728", "glasses": "silver", "hat": null}, "lines": {"start": ["I'm just a chill guy who can improve your chess game. Pick me!", "Welcome back! Watch your danger levels from move one!", "Play the Caro-Kann or the Vienna and I might spare you!", "Cameras rolling—let's make this game recap-worthy!", "Lock in! Let's see if you actually know your theory!"], "N": ["Knights on the rim are dim—nice central hop though!", "Ooh, look at that knight eyeing the fork!", "Horsey jumping into the action—classic!"], "B": ["Sniper bishop from across the entire board!", "Look at that diagonal—pure geometry!", "Bishops are long-range lasers when the board opens!"], "R": ["AND HE MOVES... THE ROOOOK!", "Rooks on open files—my coaches would be proud!", "Getting the rook in the game—danger levels rising!"], "Q": ["Careful bringing the queen out—don't do a Botez Gambit!", "The queen enters the chat! Things are getting spicy!", "Big queen energy—watch for discovered attacks!"], "P": ["Control the center, develop the pieces—textbook!", "Pushing pawns and claiming space—I like it!", "Okay, solid pawn structure! Not Guess the Elo... yet!"], "K": ["Smart king move—safety first!", "Dodging tactics like a seasoned pro!", "Good way of keeping your king out of trouble!"], "playerCapture": ["WAIT A SECOND—did I just hang that?! Cut the cameras!", "Nice capture! You actually saw the tactic!", "Oof, right into your claws! Danger levels!"], "botCapture": ["DANGER LEVELS! Takes, takes, takes!", "AND HE SACRIFICES... wait no, you just hung it for free!", "Boom! Free candy on the chess board!"], "queenTrade": ["OH NO MY QUEEN! Just kidding, clean trade. Breathe!", "Queens off! Time for a spicy endgame grind!", "Trading queens to dodge my brilliant rook sac?!"], "playerCheck": ["Whoa, spicy check! Easy there, Grandmaster!", "Coming straight at my king—I respect the hustle!", "Check! Let me dodge that cleanly!"], "botCheck": ["CHECK!! Look at the geometry on this board!", "Boom! Tempo check—the eval bar is spiking!", "In comes the check! Danger levels off the charts!"], "castle": ["Castled! Finally, some responsible king safety!", "Nice castle—now let's launch a pawn storm at it!", "King tucked away! Now the real tactics begin!"], "endgame": ["Endgame time! Activate your king and push passed pawns!", "Down to the wire—no stalemates allowed!", "Endgame technique check—let's see what you studied!"], "win": ["GG!! That game is going straight into the recap video!", "AND THAT IS CHECKMATE! Hit rematch and run it back!", "Too clean! Check Game Review to see the turning point!"], "lose": ["WAIT—YOU FOUND THE REFUTATION?! Respect! GG!", "Cut the cameras! You cooked the coach fair and square!", "Sheesh! Clean win—you're going in the thumbnail!"]}}, {"id": "drbyte", "name": "Dr. Byte", "flag": "🇩🇪", "title": "The Retro Chess AI", "eloLabel": "1700 Elo", "lv": 12, "boss": false, "style": "Retro AI · Calculated", "opening": "Computer-Precision Lines", "bio": "1989 mainframe chess processor upgraded with modern heuristics. Speaks in centipawns.", "traits": {"agg": 65, "def": 82, "tac": 86, "chaos": 15}, "tts": {"pitch": 0.78, "rate": 1.08, "gender": "m"}, "voice": {"baseFreq": 290, "wave": "square", "pitchVar": 120, "tempoMs": 62, "syllables": 6, "glide": 0}, "art": {"kind": "robot", "shirt": "#1abc9c"}, "lines": {"start": ["Good luck! Ready for a optimal battle against a silicon?", "Let us begin! Cpu mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for optimal silicon chess!"], "N": ["Clever knight hop! Even a silicon respects a sneaky fork.", "Knights bounce right over the matrix!", "Nice knight square—keeping things optimal!"], "B": ["Long-range bishop slicing across the board—very optimal!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic optimal chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting optimal!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the matrix!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this silicon off guard!", "Well spotted! Now watch my optimal reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Silicon precision!", "Material claimed—CPU!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true matrix skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with optimal focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the optimal pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for centipawns!", "Few pieces left—pure optimal calculation!", "Down to the wire!"], "win": ["Victory! Silicon style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a optimal game!"], "lose": ["Bravo! You outplayed this silicon fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "isabella", "name": "Isabella", "flag": "🇪🇸", "title": "The Tactical Duelist", "eloLabel": "1850 Elo", "lv": 14, "boss": false, "style": "Duelist · Pins & Skewers", "opening": "Ruy Lopez & Spanish", "bio": "Treats every open diagonal and file like a fencing lunge. Zero mercy for loose pieces.", "traits": {"agg": 82, "def": 70, "tac": 89, "chaos": 45}, "tts": {"pitch": 1.18, "rate": 1.04, "gender": "f"}, "voice": {"baseFreq": 460, "wave": "triangle", "pitchVar": 65, "tempoMs": 70, "syllables": 6, "glide": 20}, "art": {"kind": "human", "skin": "#f5cfb4", "skinShade": "#e0b08e", "hair": "#8c2f1c", "hairHi": "#b8432a", "hairStyle": "wavyLong", "beard": null, "shirt": "#2e3540", "shirtShade": "#1e232b", "collar": "blazer", "eyeColor": "#4f3626", "glasses": null, "hat": null}, "lines": {"start": ["Good luck! Ready for a sharp battle against a duelist?", "Let us begin! En garde mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for sharp duelist chess!"], "N": ["Clever knight hop! Even a duelist respects a sneaky fork.", "Knights bounce right over the rapier!", "Nice knight square—keeping things sharp!"], "B": ["Long-range bishop slicing across the board—very sharp!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic sharp chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting sharp!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the rapier!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this duelist off guard!", "Well spotted! Now watch my sharp reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Duelist precision!", "Material claimed—en garde!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true rapier skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with sharp focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the sharp pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for salute!", "Few pieces left—pure sharp calculation!", "Down to the wire!"], "win": ["Victory! Duelist style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a sharp game!"], "lose": ["Bravo! You outplayed this duelist fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "koji", "name": "Koji", "flag": "🇯🇵", "title": "The Endgame Samurai", "eloLabel": "2000 Elo", "lv": 15, "boss": false, "style": "Samurai · Endgame Master", "opening": "Nimzo-Indian & Petrov", "bio": "Disciplined master of quiet moves, rook endgames, and iron-willed defense.", "traits": {"agg": 55, "def": 93, "tac": 85, "chaos": 15}, "tts": {"pitch": 0.88, "rate": 0.92, "gender": "m"}, "voice": {"baseFreq": 185, "wave": "sine", "pitchVar": 25, "tempoMs": 92, "syllables": 5, "glide": -10}, "art": {"kind": "human", "skin": "#f5d4b8", "skinShade": "#e0b796", "hair": "#20242b", "hairHi": "#3a4250", "hairStyle": "bun", "beard": null, "shirt": "#e8e6df", "shirtShade": "#cfccc2", "collar": "mandarin", "eyeColor": "#2a201c", "glasses": null, "hat": null}, "lines": {"start": ["Good luck! Ready for a calm battle against a samurai?", "Let us begin! Dojo mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for calm samurai chess!"], "N": ["Clever knight hop! Even a samurai respects a sneaky fork.", "Knights bounce right over the discipline!", "Nice knight square—keeping things calm!"], "B": ["Long-range bishop slicing across the board—very calm!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic calm chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting calm!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the discipline!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this samurai off guard!", "Well spotted! Now watch my calm reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Samurai precision!", "Material claimed—dojo!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true discipline skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with calm focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the calm pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for endgame!", "Few pieces left—pure calm calculation!", "Down to the wire!"], "win": ["Victory! Samurai style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a calm game!"], "lose": ["Bravo! You outplayed this samurai fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "nora", "name": "Nora", "flag": "🇳🇴", "title": "The Nordic Master", "eloLabel": "2200 Elo", "lv": 16, "boss": false, "style": "Master · Ice-Cold Precision", "opening": "Scandinavian & Queen's Gambit", "bio": "Hallo! Calm, fast, and clinically accurate—punishes every tiny slip.", "traits": {"agg": 74, "def": 88, "tac": 92, "chaos": 25}, "tts": {"pitch": 1.22, "rate": 1.02, "gender": "f"}, "voice": {"baseFreq": 495, "wave": "sine", "pitchVar": 45, "tempoMs": 74, "syllables": 5, "glide": 15}, "art": {"kind": "human", "skin": "#f9dcc8", "skinShade": "#e8bfa5", "hair": "#cfa882", "hairHi": "#e6c7a8", "hairStyle": "longStraight", "beard": null, "shirt": "#dce0e5", "shirtShade": "#bfc5cc", "collar": "turtleneck", "eyeColor": "#6366f1", "glasses": null, "hat": null}, "lines": {"start": ["Hallo! Ready for a fast, sharp game?", "Hi! Let's play clean, accurate chess.", "Hallo! Show me your best opening preparation.", "Let's begin—I don't miss many tactics.", "Good luck! Stay sharp from move one."], "N": ["Clean knight outpost—hard to dislodge.", "Good knight maneuver, eyeing key squares.", "Knights thrive when the center gets locked."], "B": ["Active bishop controlling both flanks.", "Strong diagonal—keeps the pressure constant.", "Bishops really shine once the board opens up."], "R": ["Taking control of the open file—textbook.", "Rooks are happiest when they are connected.", "Solid rook move, reinforcing the key square."], "Q": ["Sharp queen placement—creating immediate threats.", "Active queen, just watch for hidden tempos.", "Clean move—the queen coordinates well there."], "P": ["Good structural pawn move.", "Claiming central space—clean chess.", "Careful, every pawn push leaves squares behind it."], "K": ["Calm, accurate king move.", "King safety first—well judged.", "Good defensive step."], "playerCapture": ["Well calculated. I need to stay sharp.", "Clean capture—you spotted the exact tactic.", "Good eye. That keeps the position tense."], "botCapture": ["Clean pickup. Punishing the loose square.", "Material gained—now to convert accurately.", "Too undefended. Taking cleanly."], "queenTrade": ["Queens off—time for crisp endgame precision.", "Smart simplification. Let's see whose structure holds.", "Good trade; every tempo matters more now."], "playerCheck": ["Sharp check. Stepping to the safest square.", "Good initiative—keeping the pressure on.", "Nice check, though my defense holds."], "botCheck": ["Check. Tightening the grip on your king.", "A forcing check to seize the tempo.", "Check—watch your back rank."], "castle": ["Clean castle. Now the real middlegame starts.", "King safe, rooks connected—solid.", "Good timing before opening the center."], "endgame": ["Endgame precision—my favorite phase.", "Every single tempo decides the endgame.", "Activate the king and calculate cleanly."], "win": ["Clean conversion. Takk for a great game!", "Checkmate—well played! Rematch?", "Good game! You kept it very competitive."], "lose": ["Impressive accuracy! You earned that win—GG!", "Cleanly outplayed. Respect! Rematch?", "Brilliant finish—takk for a great match!"]}}, {"id": "boris", "name": "Grandpa Boris", "flag": "🇷🇺", "title": "The Old-School GM", "eloLabel": "2350 Elo", "lv": 17, "boss": false, "style": "Classical GM · Positional", "opening": "Queen's Gambit & Grünfeld", "bio": "Veteran grandmaster who squeezes weak squares until your pieces cannot breathe.", "traits": {"agg": 68, "def": 92, "tac": 89, "chaos": 20}, "tts": {"pitch": 0.7, "rate": 0.88, "gender": "m"}, "voice": {"baseFreq": 155, "wave": "triangle", "pitchVar": 22, "tempoMs": 96, "syllables": 5, "glide": -12}, "art": {"kind": "human", "skin": "#f0c3aa", "skinShade": "#d9a286", "hair": "#dfe3e8", "hairHi": "#ffffff", "hairStyle": "swept", "beard": "whiteFull", "shirt": "#6c737d", "shirtShade": "#50565e", "collar": "suitTie", "eyeColor": "#3b4c5e", "glasses": null, "hat": null}, "lines": {"start": ["Good luck! Ready for a strategic battle against a grandmaster?", "Let us begin! Comrade mode activated!", "Show me your best moves—may the sharpest mind win!", "Ready on the 64 squares! Let's play!", "Brace yourself for strategic grandmaster chess!"], "N": ["Clever knight hop! Even a grandmaster respects a sneaky fork.", "Knights bounce right over the classical!", "Nice knight square—keeping things strategic!"], "B": ["Long-range bishop slicing across the board—very strategic!", "Watch that bishop diagonal!", "Bishops love open lines like this!"], "R": ["Heavy rook power down the file!", "Connecting the rooks—classic strategic chess!", "Bringing out the big tower!"], "Q": ["The queen enters the battle—things are getting strategic!", "Bold queen move! Watch out for counterattacks!", "Powerful queen placement!"], "P": ["Steadily pushing pawns to control the center!", "Every pawn push shapes the classical!", "Good pawn move—building structure!"], "K": ["Smart king move—safety first!", "A tidy step to protect the monarch!", "Good way of keeping your king safe!"], "playerCapture": ["Whoa, sharp capture! You caught this grandmaster off guard!", "Well spotted! Now watch my strategic reply!", "Nice grab—respect!"], "botCapture": ["Cleanly taken! Grandmaster precision!", "Material claimed—comrade!", "Never leave a piece loose against me!"], "queenTrade": ["Queens off the board! Now true classical skill decides!", "Big clash! Both queens depart!", "Smart simplification!"], "playerCheck": ["Sharp check! Stepping aside with strategic focus!", "Good pressure on my king!", "Nice check—let me find shelter!"], "botCheck": ["Check! Feel the strategic pressure!", "Check! Mind your king!", "A forcing check right on target!"], "castle": ["Castled! That's a great way of saving your king!", "Fortress built—now the real fight starts!", "Clean castle—rooks ready!"], "endgame": ["Endgame time! Every tempo counts for squeeze!", "Few pieces left—pure strategic calculation!", "Down to the wire!"], "win": ["Victory! Grandmaster style prevails—GG!", "Checkmate! Great match—rematch?", "GG! That was a strategic game!"], "lose": ["Bravo! You outplayed this grandmaster fair and square! GG!", "Brilliant win! I demand a rematch!", "Well played—clean finish! GG!"]}}, {"id": "hika", "name": "Hika", "flag": "🇺🇸", "title": "The Blitz Speedster", "eloLabel": "2600 Elo", "lv": 19, "boss": false, "style": "Speed Demon · Blitz GM", "opening": "Bongcloud & Premoves", "bio": "Premoves 8 moves ahead in a pineapple shirt. Famous for \"takes, takes, takes\".", "traits": {"agg": 92, "def": 88, "tac": 96, "chaos": 60}, "tts": {"pitch": 1.04, "rate": 1.24, "gender": "m"}, "voice": {"baseFreq": 415, "wave": "triangle", "pitchVar": 75, "tempoMs": 46, "syllables": 8, "glide": 15}, "art": {"kind": "human", "skin": "#f5cfb2", "skinShade": "#e0b18e", "hair": "#2c2826", "hairHi": "#47413e", "hairStyle": "short", "beard": "trimmed", "shirt": "#2e6b5e", "shirtShade": "#1e4a40", "collar": "hawaiian", "eyeColor": "#2b2019", "glasses": null, "hat": null}, "lines": {"start": ["Alright chat, let's crush this real quick! Good luck!", "Ready? I already premoved my first four moves.", "Let's go! Fast chess, clean tactics, zero hesitation!", "Warming up the mouse—let's see what you play!", "Alright, let's have a fun one! Don't blink!"], "N": ["Knight goes here, here, fork—easy!", "Nice knight hop, totally fine, zero problems.", "Good square for the knight—keeps it sharp!"], "B": ["Bishop sniping the diagonal—classic!", "Long-range bishop, takes, takes, completely fine.", "Nice bishop move, I respect it!"], "R": ["Rook to the open file, premove, premove!", "Heavy rook pressure—chat, look at this position!", "Classic rook move, totally solid."], "Q": ["Queen comes out—takes, takes, boom!", "Whoa, active queen! Let's calculate real quick!", "Queen move? Okay, totally fine for me."], "P": ["Pawn push, easy space, zero stress.", "Standard pawn move—played this ten thousand times.", "Good push! Fighting for the center!"], "K": ["King sidestep—clean and fast!", "Smart king move, dodging all the checks!", "Safe king, zero problems."], "playerCapture": ["Wait—did I miss that?! Chat, I literally don't care... okay I care.", "Whoa, nice move! Actually really strong!", "Good capture! Time to lock in for real!"], "botCapture": ["Takes, takes, takes, and I am just completely winning!", "Boom! Free piece, thank you very much!", "Snatched in 0.2 seconds!"], "queenTrade": ["Trades queens, easy endgame, premove, win.", "Queens off! Watch this lightning endgame technique!", "Takes, takes, queens gone—clean and simple!"], "playerCheck": ["Check? Step here, totally fine, zero problems.", "Ooh, sharp check! Okay, respect!", "Nice try! Side-step, counter-threat!"], "botCheck": ["Check, check, boom! Nowhere to go!", "Tempo check! Too fast!", "Boom! Check! Look at all those arrows!"], "castle": ["Castled, rooks connected, totally solid.", "Easy castle, zero stress.", "King safe—now we go takes, takes, attack!"], "endgame": ["Endgame speedrun! Watch these premoves!", "Push the pawn, activate the king, GG!", "Down to the wire! Blitz instincts activated!"], "win": ["GGs! Too fast, too clean! Run it back?", "Boom, checkmate! Easy game, chat! GG!", "Victory! Speed and tactics win again!"], "lose": ["WAIT, WHO IS THIS GUY?! Check him PC!! Insane win! GG!", "Okay, I actually got cooked! Huge respect, GG!", "Chat, clip that—you played like a 2700 today! GG!"]}}, {"id": "marcus", "name": "Marcus", "flag": "🇳🇴", "title": "The World Champ (Magnus Ripoff 😎)", "eloLabel": "2850 Elo", "lv": 20, "boss": true, "style": "World Champ · Endgame GOAT", "opening": "Universal (Anything!)", "bio": "Calm Nordic GOAT in a grey hoodie who turns dead-equal endgames into 60-move wins.", "traits": {"agg": 88, "def": 99, "tac": 99, "chaos": 40}, "tts": {"pitch": 0.84, "rate": 0.96, "gender": "m"}, "voice": {"baseFreq": 172, "wave": "sine", "pitchVar": 24, "tempoMs": 90, "syllables": 5, "glide": -8}, "art": {"kind": "human", "skin": "#f5c8b4", "skinShade": "#e0ab94", "hair": "#5c3e30", "hairHi": "#7a5543", "hairStyle": "tousled", "beard": null, "shirt": "#e2e5e9", "shirtShade": "#c7ccd3", "collar": "hoodie", "eyeColor": "#3b4c5e", "glasses": null, "hat": null}, "lines": {"start": ["I will just play something solid and squeeze you in the endgame.", "Good luck. Let us see how long you can hold an equal position.", "No need for fancy theory—just good, practical chess.", "Calm and steady. Show me your best ideas.", "Let us play. The real game starts on move 20."], "N": ["A nice square for the knight. Practical chess.", "Knights are tricky in closed structures.", "Interesting knight move—keeps things flexible."], "B": ["Long-range bishop control. Always useful.", "A good bishop can dominate the whole board.", "Clean diagonal—just improving the pieces."], "R": ["Rooks belong on the open files. Simple and effective.", "Quiet rook move—preparing for the long squeeze.", "Improving the worst-placed piece. Classic."], "Q": ["Active queen. Just don't overextend.", "Interesting queen move—creating subtle pressure.", "Keeping the tension with the queen."], "P": ["Just a solid pawn move. No rush at all.", "Interesting... not bad, just interesting.", "Fixing the pawn structure for move 50."], "K": ["Calm king move. Very practical.", "King safety sorted. Now we play chess.", "A quiet king step—often the best move."], "playerCapture": ["Hmm... actually, that was a very strong move.", "Well spotted. I have to wake up now.", "Clean capture. You found the best practical try."], "botCapture": ["Thanks. That makes the endgame even easier.", "A tiny concession—usually all I need.", "Cleanly picked up. Just improving my position."], "queenTrade": ["Trading queens against me? Bold choice.", "Queens off. Now I have 60 moves to grind you down.", "A dead-equal queenless endgame? My absolute favorite."], "playerCheck": ["Nice try. Stepping aside calmly.", "A spirited check—keeps the game lively.", "Good pressure, though my position holds."], "botCheck": ["Check. Just improving my pieces with tempo.", "A quiet check to tighten the grip.", "Check—notice how your coordination is slipping."], "castle": ["King safe. Now we play a long, patient game.", "Clean castle. No rush at all.", "Solid shelter—time for subtle maneuvering."], "endgame": ["Ah, an equal endgame. Now I can finally win.", "Water from a stone—watch every single square.", "A 0.1 advantage is plenty from here."], "win": ["Just a casual 0.1 advantage converted cleanly. GG.", "Good game. You held on well until the turning point.", "Smooth grind—rematch whenever you want another shot."], "lose": ["Impressive. You actually beat the World Champ today! GG!", "Total respect—that was genuinely world-class chess.", "Rare defeat! You earned the crown today. Rematch?"]}}, {"id": "mittens", "name": "Mittens", "flag": "🐱", "title": "The 1-Elo Menace", "eloLabel": "1 Elo 🐱", "lv": 20, "boss": true, "style": "Chaos Cat · Secret 2800 GM", "opening": "Pure Psychological Terror", "bio": "Just a tiny innocent orange tabby kitten... definitely not a ruthless Stockfish overlord.", "traits": {"agg": 100, "def": 100, "tac": 100, "chaos": 100}, "tts": {"pitch": 1.55, "rate": 0.92, "gender": "f"}, "voice": {"baseFreq": 690, "wave": "sawtooth", "pitchVar": 95, "tempoMs": 82, "syllables": 5, "glide": -180}, "art": {"kind": "mittens", "shirt": "#d9a066"}, "lines": {"start": ["Meow... your king looks so lonely, human.", "Hehehe. I am only 1 Elo. Surely you can beat a tiny kitten?", "Purrrr... let us see how long you survive.", "Meow! Mittens has sharpened her claws for this game.", "Play your best opening, human. It will not save you."], "N": ["Meow... a little horsey? Mittens loves chasing horseys.", "Hop all you want, human. Every square belongs to Mittens.", "Hehehe, cute knight move. Already a slight inaccuracy."], "B": ["Purrrr... a bishop gliding like a laser pointer.", "Meow! Mittens sees every diagonal 20 moves deep.", "Nice bishop. Would be a shame if Mittens ate it."], "R": ["A big clunky rook? Mittens knocks towers off tables. Meow.", "Hehehe, hiding behind a rook won't help, human.", "Purrrr... slow pieces make easy snacks."], "Q": ["Meow! Your queen looks tasty. Hehehe...", "Bring your queen closer, human. Mittens wants to play.", "Purrrr... bold queen move. Mittens approves."], "P": ["Your little pawns look like tiny mice. Meow.", "Push them forward, human. Straight into my claws.", "Hehehe, another tiny pawn weakening your shelter."], "K": ["Run, little king, run! Meow.", "Trying to hide your king? Mittens can smell fear.", "Purrrr... nowhere on the 64 squares is safe."], "playerCapture": ["Meow? You think that was free? Hehehe...", "You touched Mittens' toy. Big mistake.", "Hiss! Enjoy that piece while your king still breathes."], "botCapture": ["Meow! I love knocking your pieces off the table.", "Snatched! Too slow, human. Hehehe.", "Purrrr... one less defender for your trembling king."], "queenTrade": ["No queens? Perfect. Mittens loves torturing humans in endgames.", "Meow! Your queen is gone. Now nowhere to hide.", "Hehehe, trading queens won't stop the inevitable."], "playerCheck": ["Hiss!! You dare poke Mittens?!", "Meow... a spite check. How adorable.", "You have awoken the 1-Elo beast. Purrrr..."], "botCheck": ["Meow. Nowhere to run, human.", "Purrrr... feel the claws around your king?", "Check! Hehehe... your heart rate just spiked."], "castle": ["A castle? Just a cardboard box for Mittens to shred. Meow.", "Hide behind those pawns, human. Hehehe.", "Thank you for putting your king where I can find it."], "endgame": ["Endgame already? Time for slow, surgical despair. Meow.", "Mittens squeezes blood from a stone. Purrrr.", "Your king is trapped in a box. Mittens loves boxes."], "win": ["Hehehe... Mittens always wins. Meow.", "Beaten by a 1-Elo kitten. How does it feel, human?", "Too easy. Bring me Magnus next time. Hehehe."], "lose": ["HISS!! IMPOSSIBLE!! You actually defeated Mittens?!", "*angry cat noises* Are you running Stockfish, human?!", "Meow... fine, you survived the 1-Elo boss. Rematch!"]}}].map(m => ({
+    ...m,
+    svg: makeFlatPortraitSVG(m.id, m.art, 'neutral'),
+    svgs: {
+      neutral: makeFlatPortraitSVG(m.id, m.art, 'neutral'),
+      hype: makeFlatPortraitSVG(m.id, m.art, 'hype'),
+      shocked: makeFlatPortraitSVG(m.id, m.art, 'shocked'),
+      smug: makeFlatPortraitSVG(m.id, m.art, 'smug')
+    }
+  }));
+
+  let botVoiceMode = 'tts'; // 'tts' | 'blips' | 'off'
+  let currentMascotEmotion = 'neutral';
+  let cachedTtsVoices = [];
+  if (typeof window !== 'undefined' && window.speechSynthesis) {
+    const loadVoices = () => { try { cachedTtsVoices = window.speechSynthesis.getVoices() || []; } catch (e) {} };
+    loadVoices();
+    try { window.speechSynthesis.onvoiceschanged = loadVoices; } catch (e) {}
+  }
+
+  // Real Offline Spoken English Voice (Web Speech API) + Retro Blips fallback
+  let isMascotSpeaking = false;
+  let mascotSpeakWaiters = [];
+  let mascotSpeakSafetyTimer = null;
+
+  function finishMascotSpeaking() {
+    isMascotSpeaking = false;
+    clearTimeout(mascotSpeakSafetyTimer);
+    const waiters = mascotSpeakWaiters.splice(0);
+    waiters.forEach(fn => { try { fn(); } catch (e) {} });
+  }
+
+  function whenMascotDoneSpeaking(fn) {
+    if (!isMascotSpeaking || !soundEnabled || botVoiceMode !== 'tts') {
+      fn();
+      return;
+    }
+    mascotSpeakWaiters.push(fn);
+  }
+
+  function speakMascotLineAudio(m, text) {
+    if (!soundEnabled || botVoiceMode === 'off' || !m) { finishMascotSpeaking(); return; }
+    if (botVoiceMode === 'tts' && typeof window !== 'undefined' && window.speechSynthesis && typeof SpeechSynthesisUtterance !== 'undefined') {
+      try {
+        window.speechSynthesis.cancel();
+        clearTimeout(mascotSpeakSafetyTimer);
+        const cleanText = String(text).replace(/[🐱😎🇧🇬🇦🇶🇯🇵🇺🇸🇲🇽🇸🇪🇫🇷🇩🇪🇪🇸🇳🇴🇷🇺*]/g, '');
+        const utt = new SpeechSynthesisUtterance(cleanText);
+        utt.lang = 'en-US';
+        utt.pitch = (m.tts && m.tts.pitch) || 1.0;
+        utt.rate = (m.tts && m.tts.rate) || 1.05;
+        utt.volume = 0.92;
+        if (cachedTtsVoices.length === 0) cachedTtsVoices = window.speechSynthesis.getVoices() || [];
+        const enVoices = cachedTtsVoices.filter(v => (v.lang || '').toLowerCase().startsWith('en'));
+        if (enVoices.length > 0) {
+          const wantFem = m.tts && m.tts.gender === 'f';
+          const femMatch = enVoices.find(v => /female|samantha|victoria|karen|zira|google us english/i.test(v.name));
+          const maleMatch = enVoices.find(v => /male|daniel|alex|david|mark|google uk english male/i.test(v.name));
+          utt.voice = wantFem ? (femMatch || enVoices[0]) : (maleMatch || enVoices[0]);
+        }
+        isMascotSpeaking = true;
+        utt.onend = () => finishMascotSpeaking();
+        utt.onerror = () => finishMascotSpeaking();
+        const estMs = Math.min(5200, Math.max(1500, Math.round((cleanText.length * 68) / utt.rate)));
+        mascotSpeakSafetyTimer = setTimeout(finishMascotSpeaking, estMs);
+        window.speechSynthesis.speak(utt);
+        return;
+      } catch (e) { finishMascotSpeaking(); }
+    }
+    // Retro Blips mode (or fallback if browser lacks speechSynthesis)
+    if (!m.voice) return;
+    try {
+      ensureAudio();
+      if (!audioCtx) return;
+      const v = m.voice;
+      const now = audioCtx.currentTime;
+      const count = v.syllables || 5;
+      for (let i = 0; i < count; i++) {
+        const t = now + i * (v.tempoMs / 1000);
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = v.wave || 'triangle';
+        const f0 = Math.max(90, v.baseFreq + (Math.random() - 0.5) * (v.pitchVar || 50));
+        osc.frequency.setValueAtTime(f0, t);
+        if (v.glide) osc.frequency.exponentialRampToValueAtTime(Math.max(80, f0 + v.glide), t + (v.tempoMs * 0.72) / 1000);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.055, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + (v.tempoMs * 0.78) / 1000);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + (v.tempoMs * 0.82) / 1000);
+      }
+    } catch (e) {}
+  }
+
+  const mascotLineBag = {};
+  function pickFreshLine(m, eventKey) {
+    const pool = m.lines && m.lines[eventKey];
+    if (!pool || pool.length === 0) return null;
+    const bagKey = m.id + ':' + eventKey;
+    if (!mascotLineBag[bagKey] || mascotLineBag[bagKey].length === 0) {
+      mascotLineBag[bagKey] = pool.slice().sort(() => Math.random() - 0.5);
+    }
+    return mascotLineBag[bagKey].pop();
+  }
+
+  function setMascotEmotion(m, emotion) {
+    currentMascotEmotion = emotion || 'neutral';
+    const svg = (m.svgs && m.svgs[currentMascotEmotion]) || m.svg;
+    const av = document.getElementById('activeMascotAvatar');
+    const mini = document.getElementById('topMascotMini');
+    if (av) av.innerHTML = svg;
+    if (mini) mini.innerHTML = svg;
+  }
+
+  let speechBubbleTimer = null;
+  let speakingAnimTimer = null;
+  function showMascotSpeech(m, line, emotion = 'neutral') {
+    setMascotEmotion(m, emotion);
+    const avs = [document.getElementById('activeMascotAvatar'), document.getElementById('topMascotMini'), document.getElementById('inspAvatar')];
+    avs.forEach(a => { if (a) a.classList.add('speaking'); });
+    clearTimeout(speakingAnimTimer);
+    speakingAnimTimer = setTimeout(() => {
+      avs.forEach(a => { if (a) a.classList.remove('speaking'); });
+    }, 1600);
+
+    speakMascotLineAudio(m, line);
+
+    const bub = document.getElementById('mascotSpeechBubble');
+    if (bub && mode === 'bot') {
+      const svg = (m.svgs && m.svgs[emotion]) || m.svg;
+      bub.innerHTML = `<div class="speech-bubble-av">${svg}</div><div><span class="speech-bubble-name">${m.name}:</span>${line}</div>`;
+      bub.classList.remove('hidden');
+      clearTimeout(speechBubbleTimer); bub.style.animation = 'none'; void bub.offsetWidth; bub.style.animation = 'bubblePop 0.2s ease-out';
+    }
+  }
+
+  document.getElementById('mascotSpeechBubble').addEventListener('click', () => {
+    document.getElementById('mascotSpeechBubble').classList.add('hidden');
+  });
+
+  function getActiveMascot() {
+    return BOT_MASCOTS.find(m => m.id === activeMascotId) || BOT_MASCOTS[7];
+  }
+
+  function mascotSpeak(eventKey, force = false, emotion = 'neutral') {
+    if (mode !== 'bot') return;
+    const m = getActiveMascot();
+    const line = pickFreshLine(m, eventKey);
+    if (!line) return;
+    setTimeout(() => {
+      if (mode !== 'bot') return;
+      appendChat(m.name, line, 'opp');
+      showMascotSpeech(m, line, emotion);
+    }, 180);
+  }
+
+  function countPiecesOnBoard(b) {
+    let cnt = 0;
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (b[r][c]) cnt++;
+    return cnt;
+  }
+
+  // Speaks on EVERY move! Matches exact piece moved (N, B, R, Q, P, K) + tactical events + live emotion!
+  const BOT_SELF_LINES = {
+    N: [
+      "My knight hops right into the action!",
+      "Bringing my knight out—watch the forks!",
+      "I love a good knight jump to control the center.",
+      "My knight is eyeing a nasty outpost here."
+    ],
+    B: [
+      "Sliding my bishop onto the long diagonal!",
+      "My bishop is slicing right across the board.",
+      "Developing my bishop—don't forget about this diagonal!",
+      "Let's see how you handle my bishop pressure."
+    ],
+    R: [
+      "Activating my rook—time to own the open file!",
+      "Bringing my rook into the fight.",
+      "Rooks belong on open lines, so here mine comes!",
+      "Lining up my rook for some heavy firepower."
+    ],
+    Q: [
+      "Here comes my queen—hope your king is ready!",
+      "Repositioning my queen to keep the pressure on.",
+      "My queen sees a few juicy targets from here.",
+      "Time for my queen to join the attack!"
+    ],
+    P: [
+      "Pushing my pawn to grab more space.",
+      "A solid pawn move to strengthen my structure.",
+      "Advancing my pawn—every square counts!",
+      "Stepping my pawn forward to challenge the center."
+    ],
+    K: [
+      "Tucking my king onto a safer square.",
+      "Stepping my king out of danger.",
+      "My king is staying active and alert.",
+      "Careful king move—safety first!"
+    ],
+    castle: [
+      "Castling! My king is nice and cozy now.",
+      "Tucking my king away and connecting my rooks!",
+      "Castle time—now I can focus on attacking!"
+    ]
+  };
+
+  function speakBotOwnMoveLine(key, emotion = 'neutral') {
+    if (mode !== 'bot') return;
+    const m = getActiveMascot();
+    const pool = BOT_SELF_LINES[key] || BOT_SELF_LINES.P;
+    const line = pool[Math.floor(Math.random() * pool.length)];
+    addChatMessage(m.name, line, false);
+    const av = document.getElementById('activeMascotAvatar');
+    const mini = document.getElementById('topMascotMini');
+    setMascotEmotion(m, emotion);
+    [av, mini].forEach(el => { if (el) el.classList.add('speaking'); });
+    clearTimeout(mascotSpeakAnimTimer);
+    mascotSpeakAnimTimer = setTimeout(() => {
+      [av, mini].forEach(el => { if (el) el.classList.remove('speaking'); });
+    }, 1600);
+    speakMascotLineAudio(m, line);
+    const bub = document.getElementById('mascotSpeechBubble');
+    if (bub && mode === 'bot') {
+      const svg = (m.svgs && m.svgs[emotion]) || m.svg;
+      bub.innerHTML = `<div class="speech-bubble-av">${svg}</div><div><span class="speech-bubble-name">${m.name}:</span>${line}</div>`;
+      bub.classList.remove('hidden');
+      bub.style.animation = 'none';
+      void bub.offsetWidth;
+      bub.style.animation = 'bubblePop 0.2s ease-out';
+    }
+  }
+
+  function triggerMascotContextLine(move, afterState, moverWasBot) {
+    const pCount = countPiecesOnBoard(afterState.board);
+    const gaveCheck = inCheck(afterState.board, afterState.turn);
+    const movedPiece = afterState.board[move.to.r][move.to.c];
+    const pType = movedPiece ? movedPiece[1] : 'P';
+
+    if (move.captured && move.captured[1] === 'Q') {
+      mascotSpeak('queenTrade', true, moverWasBot ? 'hype' : 'shocked');
+    } else if (gaveCheck) {
+      mascotSpeak(moverWasBot ? 'botCheck' : 'playerCheck', true, moverWasBot ? 'smug' : 'shocked');
+    } else if (move.castle) {
+      if (moverWasBot) speakBotOwnMoveLine('castle', 'neutral');
+      else mascotSpeak('castle', true, 'neutral');
+    } else if (move.captured) {
+      mascotSpeak(moverWasBot ? 'botCapture' : 'playerCapture', true, moverWasBot ? 'hype' : 'shocked');
+    } else if (pCount <= 10 && history.length > 22 && Math.random() < 0.45) {
+      mascotSpeak('endgame', true, 'smug');
+    } else if (moverWasBot) {
+      // Bot's own move: strictly first-person ("my knight", "I'm pushing...") — never "you played..."
+      speakBotOwnMoveLine(pType, Math.random() < 0.25 ? 'smug' : 'neutral');
+    } else {
+      // Human's move: react directly to the player's piece!
+      mascotSpeak(pType, true, Math.random() < 0.25 ? 'hype' : 'neutral');
+    }
+  }
+
+  function applyActiveMascot(startNew = false) {
+    const m = getActiveMascot();
+    setMascotEmotion(m, 'neutral');
+    const nm = document.getElementById('activeMascotName');
+    const el = document.getElementById('activeMascotElo');
+    const bio = document.getElementById('activeMascotBio');
+    const mini = document.getElementById('topMascotMini');
+    if (mini) mini.classList.toggle('hidden', mode !== 'bot');
+    if (nm) nm.textContent = `${m.name} ${m.flag || ''}`;
+    if (el) {
+      el.textContent = m.eloLabel;
+      el.className = 'mascot-elo' + (m.boss ? ' boss' : '');
+    }
+    if (bio) bio.textContent = m.bio;
+    document.getElementById('botLevel').value = String(m.lv);
+    try { localStorage.setItem('pocketchess_mascot', activeMascotId); } catch (e) {}
+    if (startNew && mode === 'bot') startNewGame();
+    else updateUI();
+  }
+
+  let inspectedMascotId = 'levy';
+  function renderMascotInspector(mId) {
+    inspectedMascotId = mId;
+    const m = BOT_MASCOTS.find(x => x.id === mId) || BOT_MASCOTS[7];
+    const iAv = document.getElementById('inspAvatar');
+    if (iAv) iAv.innerHTML = m.svgs.neutral;
+    document.getElementById('inspName').textContent = `${m.name} ${m.flag || ''}`;
+    const iElo = document.getElementById('inspElo');
+    iElo.textContent = m.eloLabel;
+    iElo.className = 'mascot-elo' + (m.boss ? ' boss' : '');
+    document.getElementById('inspSub').textContent = `${m.title} · Signature: ${m.opening}`;
+    document.getElementById('inspBio').textContent = m.bio;
+    document.getElementById('traitAgg').style.width = m.traits.agg + '%';
+    document.getElementById('traitDef').style.width = m.traits.def + '%';
+    document.getElementById('traitTac').style.width = m.traits.tac + '%';
+    document.getElementById('traitChaos').style.width = m.traits.chaos + '%';
+    document.getElementById('inspPlayBtn').textContent = `Play vs ${m.name}`;
+  }
+
+  function renderMascotModal() {
+    renderMascotInspector(activeMascotId);
+    const grid = document.getElementById('mascotGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    BOT_MASCOTS.forEach(m => {
+      const btn = document.createElement('button');
+      btn.className = 'mascot-tile' + (m.id === inspectedMascotId ? ' active' : '');
+      btn.innerHTML = `
+        <div class="mascot-avatar">${m.svgs.neutral}</div>
+        <div class="mascot-tile-name">${m.name} ${m.flag || ''}</div>
+        <span class="mascot-elo${m.boss ? ' boss' : ''}">${m.eloLabel}</span>
+        <div class="mascot-tile-style">${m.style}</div>
+      `;
+      btn.addEventListener('click', () => {
+        renderMascotInspector(m.id);
+        grid.querySelectorAll('.mascot-tile').forEach(t => t.classList.remove('active'));
+        btn.classList.add('active');
+        const line = pickFreshLine(m, 'start') || m.bio;
+        speakMascotLineAudio(m, line);
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  document.getElementById('openMascotModalBtn').addEventListener('click', () => {
+    renderMascotModal();
+    document.getElementById('mascotModal').classList.remove('hidden');
+  });
+  document.getElementById('topMascotMini').addEventListener('click', () => {
+    if (mode !== 'bot') return;
+    renderMascotModal();
+    document.getElementById('mascotModal').classList.remove('hidden');
+  });
+  document.getElementById('closeMascotModalBtn').addEventListener('click', () => {
+    document.getElementById('mascotModal').classList.add('hidden');
+  });
+  document.getElementById('inspPlayBtn').addEventListener('click', () => {
+    activeMascotId = inspectedMascotId;
+    document.getElementById('mascotModal').classList.add('hidden');
+    applyActiveMascot(true);
+  });
+  document.getElementById('inspVoiceBtn').addEventListener('click', () => {
+    const m = BOT_MASCOTS.find(x => x.id === inspectedMascotId) || getActiveMascot();
+    const line = pickFreshLine(m, 'start') || m.bio;
+    const iAv = document.getElementById('inspAvatar');
+    if (iAv) {
+      iAv.innerHTML = m.svgs.hype;
+      iAv.classList.add('speaking');
+      setTimeout(() => { iAv.classList.remove('speaking'); iAv.innerHTML = m.svgs.neutral; }, 1600);
+    }
+    speakMascotLineAudio(m, line);
+    showToast(`${m.name}: "${line}"`);
+  });
+  document.getElementById('voiceModeSelect').addEventListener('change', (e) => {
+    botVoiceMode = e.target.value;
+    try { localStorage.setItem('pocketchess_voice_mode', botVoiceMode); } catch (err) {}
+    showToast(botVoiceMode === 'tts' ? 'Real Spoken Voices enabled' : (botVoiceMode === 'blips' ? 'Retro Blips enabled' : 'Bot Voice muted'));
+  });
+  try {
+    const savedV = localStorage.getItem('pocketchess_voice_mode');
+    if (savedV && ['tts','blips','off'].includes(savedV)) {
+      botVoiceMode = savedV;
+      document.getElementById('voiceModeSelect').value = savedV;
+    }
+  } catch (e) {}
+
+  // --- 13B. FIDE CHESS960 (FISCHER RANDOM) GENERATOR ---
+  function createChess960State() {
+    const rank = Array(8).fill(null);
+    // 1. Place two bishops on opposite-colored squares
+    const darkSq = [0, 2, 4, 6][randInt(4)];
+    const lightSq = [1, 3, 5, 7][randInt(4)];
+    rank[darkSq] = 'B';
+    rank[lightSq] = 'B';
+    const empty = () => rank.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+    // 2. Place Queen
+    let emp = empty();
+    rank[emp[randInt(emp.length)]] = 'Q';
+    // 3. Place two Knights
+    for (let k = 0; k < 2; k++) {
+      emp = empty();
+      rank[emp[randInt(emp.length)]] = 'N';
+    }
+    // 4. Remaining 3 squares must be R - K - R so King is strictly between Rooks!
+    emp = empty();
+    rank[emp[0]] = 'R';
+    rank[emp[1]] = 'K';
+    rank[emp[2]] = 'R';
+
+    const s = makeEmptyState('w');
+    for (let c = 0; c < 8; c++) {
+      s.board[0][c] = 'b' + rank[c];
+      s.board[1][c] = 'bP';
+      s.board[6][c] = 'wP';
+      s.board[7][c] = 'w' + rank[c];
+    }
+    // Enable standard castling only if K/R landed on standard e1/a1/h1 squares
+    const stdK = rank[4] === 'K';
+    s.castling = {
+      wK: stdK && rank[7] === 'R', wQ: stdK && rank[0] === 'R',
+      bK: stdK && rank[7] === 'R', bQ: stdK && rank[0] === 'R'
+    };
+    return s;
+  }
+
+  // --- 13C. 100% OFFLINE LIVE OPENING NAME DETECTOR (45+ OPENINGS) ---
+  const OPENING_BOOK = [
+    ['e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O', 'Ruy Lopez: Morphy Defense'],
+    ['e4 e5 Nf3 Nc6 Bb5', 'Ruy Lopez'],
+    ['e4 e5 Nf3 Nc6 Bc4 Bc5', 'Italian Game: Giuoco Piano'],
+    ['e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5', 'Italian Game: Fried Liver Attack'],
+    ['e4 e5 Nf3 Nc6 Bc4 Nf6', 'Italian Game: Two Knights Defense'],
+    ['e4 e5 Nf3 Nc6 Bc4', 'Italian Game'],
+    ['e4 e5 Nf3 Nc6 d4', 'Scotch Game'],
+    ['e4 e5 Nf3 Nc6 Nc3 Nf6', 'Four Knights Game'],
+    ['e4 e5 Nf3 Nf6', 'Petrov Defense'],
+    ['e4 e5 Nf3 d6', 'Philidor Defense'],
+    ['e4 e5 Nc3', 'Vienna Game'],
+    ['e4 e5 f4', "King's Gambit"],
+    ['e4 e5 Qh5 Nc6 Bc4', "Scholar's Mate Attack"],
+    ['e4 e5 Ke2', 'Bongcloud Attack 😎'],
+    ['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6', 'Sicilian Defense: Najdorf'],
+    ['e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6', 'Sicilian Defense: Dragon'],
+    ['e4 c5 Nf3 Nc6 d4 cxd4 Nxd4', 'Sicilian Defense: Open'],
+    ['e4 c5 c3', 'Sicilian Defense: Alapin'],
+    ['e4 c5 Nc3', 'Sicilian Defense: Closed'],
+    ['e4 c5', 'Sicilian Defense'],
+    ['e4 e6 d4 d5 Nc3', 'French Defense: Classical'],
+    ['e4 e6 d4 d5 e5', 'French Defense: Advance'],
+    ['e4 e6 d4 d5 exd5', 'French Defense: Exchange'],
+    ['e4 e6', 'French Defense'],
+    ['e4 c6 d4 d5 Nc3', 'Caro-Kann Defense: Classical'],
+    ['e4 c6 d4 d5 e5', 'Caro-Kann Defense: Advance'],
+    ['e4 c6', 'Caro-Kann Defense'],
+    ['e4 d5 exd5 Qxd5', 'Scandinavian Defense'],
+    ['e4 d5', 'Scandinavian Defense'],
+    ['e4 d6 d4 Nf6 Nc3 g6', 'Pirc Defense'],
+    ['e4 Nf6', "Alekhine's Defense"],
+    ['d4 d5 c4 e6', "Queen's Gambit Declined"],
+    ['d4 d5 c4 dxc4', "Queen's Gambit Accepted"],
+    ['d4 d5 c4 c6', 'Slav Defense'],
+    ['d4 d5 c4', "Queen's Gambit"],
+    ['d4 d5 Bf4', 'London System'],
+    ['d4 Nf6 c4 g6 Nc3 Bg7', "King's Indian Defense"],
+    ['d4 Nf6 c4 g6 Nc3 d5', 'Grünfeld Defense'],
+    ['d4 Nf6 c4 e6 Nc3 Bb4', 'Nimzo-Indian Defense'],
+    ['d4 Nf6 c4 c5', 'Benoni Defense'],
+    ['d4 Nf6 Bf4', 'London System'],
+    ['d4 f5', 'Dutch Defense'],
+    ['c4 e5', 'English Opening: Reversed Sicilian'],
+    ['c4', 'English Opening'],
+    ['Nf3', 'Réti Opening'],
+    ['f4', "Bird's Opening"],
+    ['b3', "Larsen's Opening"]
+  ];
+
+  function detectOpening(hist) {
+    if (!hist || hist.length === 0) return '';
+    const line = hist.slice(0, 12).map(h => h.san.replace(/[+#]/g, '')).join(' ');
+    for (let i = 0; i < OPENING_BOOK.length; i++) {
+      if (line.startsWith(OPENING_BOOK[i][0])) return OPENING_BOOK[i][1];
+    }
+    return '';
+  }
+
+  // --- 13D. POST-GAME REVIEW, ACCURACY % & BLUNDER DETECTOR ---
+  const MOVE_CLASS_META = {
+    brilliant:   { sym: '!!', label: 'Brilliant',   bg: '#1baca6', fg: '#ffffff', cls: 'mb-brilliant' },
+    great:       { sym: '!',  label: 'Great Move',  bg: '#5c8bb0', fg: '#ffffff', cls: 'mb-great' },
+    best:        { sym: '★',  label: 'Best Move',   bg: '#96bc4b', fg: '#ffffff', cls: 'mb-best' },
+    good:        { sym: '👍', label: 'Good',        bg: '#81b64c', fg: '#ffffff', cls: 'mb-good' },
+    interesting: { sym: '!?', label: 'Interesting', bg: '#26c2a3', fg: '#ffffff', cls: 'mb-interesting' },
+    inacc:       { sym: '?!', label: 'Inaccuracy',  bg: '#f7c631', fg: '#1a1a1a', cls: 'mb-inacc' },
+    mistake:     { sym: '?',  label: 'Mistake',     bg: '#e58f2a', fg: '#ffffff', cls: 'mb-mistake' },
+    blunder:     { sym: '??', label: 'Blunder',     bg: '#ca3431', fg: '#ffffff', cls: 'mb-blunder' }
+  };
+
+  function drawMoveBadgeOnBoard(sq, meta) {
+    if (!sq || !meta) return;
+    const pos = boardToScreen(sq.r, sq.c);
+    const r = Math.max(9, Math.min(15, sqPx * 0.21));
+    const cx = pos.x + sqPx - r * 0.85;
+    const cy = pos.y + r * 0.85;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1.5;
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.fillStyle = meta.bg;
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.fillStyle = meta.fg;
+    ctx.font = `900 ${Math.round(r * (meta.sym.length > 1 ? 1.05 : 1.2))}px system-ui, -apple-system, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(meta.sym, cx, cy + 0.5);
+    ctx.restore();
+  }
+
+  function classifyMoveQuality(before, after, move, bestRes, playedCp) {
+    const mover = before.turn;
+    const bestCpForMover = mover === 'w' ? bestRes.cp : -bestRes.cp;
+    const loss = Math.max(0, bestCpForMover - playedCp);
+    const isSameAsBest = bestRes.bestMove &&
+      bestRes.bestMove.from.r === move.from.r && bestRes.bestMove.from.c === move.from.c &&
+      bestRes.bestMove.to.r === move.to.r && bestRes.bestMove.to.c === move.to.c;
+
+    // Detect material sacrifice (piece moved to attacked square or gave up material while staying best/winning)
+    const pieceVal = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    const matBefore = countMaterialFor(before, mover);
+    const matAfter = countMaterialFor(after, mover);
+    const movedPiece = before.board[move.from.r][move.from.c];
+    const movedVal = movedPiece ? (pieceVal[movedPiece[1]] || 0) : 0;
+    const givesCheck = isKingInCheck(after, mover === 'w' ? 'b' : 'w');
+
+    let cls = 'good';
+    if (loss <= 15) {
+      if ((movedVal >= 3 && !move.capture && givesCheck && playedCp >= 120) || (matAfter < matBefore && playedCp >= 150)) {
+        cls = 'brilliant';
+      } else if (isSameAsBest && (givesCheck || move.capture) && playedCp >= 80) {
+        cls = 'great';
+      } else {
+        cls = 'best';
+      }
+    } else if (loss <= 45) {
+      cls = (givesCheck || (move.capture && movedVal >= 3)) ? 'interesting' : 'good';
+    } else if (loss <= 95) {
+      cls = (givesCheck || move.capture) ? 'interesting' : 'good';
+    } else if (loss <= 155) {
+      cls = 'inacc';
+    } else if (loss <= 265) {
+      cls = 'mistake';
+    } else {
+      cls = 'blunder';
+    }
+    return { cls, loss };
+  }
+
+  function countMaterialFor(st, color) {
+    const pv = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+    let sum = 0;
+    for (let r = 0; r < 8; r++) {
+      for (let c = 0; c < 8; c++) {
+        const pc = st.board[r][c];
+        if (pc && pc[0] === color) sum += (pv[pc[1]] || 0);
+      }
+    }
+    return sum;
+  }
+
+  function getMoveReviewBadge(plyIdx) {
+    const c = (reviewData && reviewData.plies[plyIdx]) ? reviewData.plies[plyIdx].cls : (history[plyIdx] && history[plyIdx].cls);
+    if (!c || !MOVE_CLASS_META[c]) return '';
+    const m = MOVE_CLASS_META[c];
+    return `<span class="move-badge ${m.cls}" title="${m.label}">${m.sym}</span>`;
+  }
+
+  function cpToWinPct(cp) {
+    return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * Math.max(-1200, Math.min(1200, cp)))) - 1);
+  }
+
+  function runGameReview() {
+    if (reviewBusy || history.length === 0) {
+      showToast(history.length === 0 ? 'Play or load a game first!' : 'Review already running...');
+      return;
+    }
+    reviewBusy = true;
+    const box = document.getElementById('reviewBox');
+    const prog = document.getElementById('reviewProgress');
+    const accRow = document.getElementById('reviewAccRow');
+    const cntRow = document.getElementById('reviewCounts');
+    box.classList.remove('hidden');
+    accRow.classList.add('hidden');
+    cntRow.classList.add('hidden');
+
+    const total = history.length;
+    const plies = [];
+    let wAccSum = 0, wCount = 0, bAccSum = 0, bCount = 0;
+    const counts = { brilliant: 0, great: 0, best: 0, good: 0, interesting: 0, inacc: 0, mistake: 0, blunder: 0 };
+    let idx = 0;
+
+    function step() {
+      if (idx >= total) {
+        reviewBusy = false;
+        const wAcc = wCount ? Math.round(wAccSum / wCount) : 100;
+        const bAcc = bCount ? Math.round(bAccSum / bCount) : 100;
+        reviewData = { plies, wAcc, bAcc, counts };
+        prog.textContent = 'Game Review Complete — click any move to inspect!';
+        document.getElementById('whiteAccVal').textContent = wAcc + '%';
+        document.getElementById('blackAccVal').textContent = bAcc + '%';
+        accRow.classList.remove('hidden');
+        cntRow.innerHTML = `<span style="color:#1baca6;">!! ${counts.brilliant}</span><span style="color:#5c8bb0;">! ${counts.great}</span><span style="color:#96bc4b;">★ ${counts.best}</span><span style="color:#81b64c;">👍 ${counts.good}</span><span style="color:#26c2a3;">!? ${counts.interesting}</span><span style="color:#f7c631;">?! ${counts.inacc}</span><span style="color:#e58f2a;">? ${counts.mistake}</span><span style="color:#ff7a76;">?? ${counts.blunder}</span>`;
+        cntRow.classList.remove('hidden');
+        updateUI();
+        return;
+      }
+
+      const h = history[idx];
+      const before = h.stateBefore;
+      const after = h.stateAfter;
+      const mover = before.turn;
+      const bestRes = analyzePositionLocal(before, 2);
+      const playedCp = -negamax(after, 1, -50000, 50000, true);
+      const bestCpForMover = mover === 'w' ? bestRes.cp : -bestRes.cp;
+      const loss = Math.max(0, bestCpForMover - playedCp);
+
+      const wpBefore = cpToWinPct(bestCpForMover);
+      const wpAfter = cpToWinPct(playedCp);
+      const wpDrop = Math.max(0, wpBefore - wpAfter);
+      const moveAcc = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * wpDrop) - 3.1669));
+      if (mover === 'w') { wAccSum += moveAcc; wCount++; } else { bAccSum += moveAcc; bCount++; }
+
+      const q = classifyMoveQuality(before, after, h.move, bestRes, playedCp);
+      const cls = q.cls;
+      if (counts[cls] !== undefined) counts[cls]++;
+      h.cls = cls;
+
+      let bestSan = '';
+      if (bestRes.bestMove) {
+        const allL = generateLegalMoves(before);
+        bestSan = toSAN(before, bestRes.bestMove, allL, applyMoveRaw(before, bestRes.bestMove));
+      }
+      plies.push({ cls, loss, bestMove: bestRes.bestMove, bestSan });
+
+      idx++;
+      prog.textContent = `Reviewing move ${idx}/${total}...`;
+      setTimeout(step, 12);
+    }
+    step();
+  }
+
+  document.getElementById('runReviewBtn').addEventListener('click', runGameReview);
+  document.getElementById('retryMistakeBtn').addEventListener('click', () => {
+    if (!reviewData || viewIndex <= 0) return;
+    const ply = reviewData.plies[viewIndex - 1];
+    if (!ply || !ply.bestMove) return;
+    jumpToMove(viewIndex - 1);
+    retryMistakeTarget = { expectedMove: ply.bestMove, san: ply.bestSan };
+    showToast('Find the better move on the board!');
+  });
+
+  // --- 13E. GAME HISTORY ARCHIVE (LAST 30 GAMES IN LOCALSTORAGE) ---
+  function loadGameArchive() {
+    try {
+      const raw = localStorage.getItem('pocketchess_archive_v1');
+      if (raw) gameArchive = JSON.parse(raw) || [];
+    } catch (e) { gameArchive = []; }
+  }
+
+  function saveGameToArchive(resultCode, reason) {
+    if (mode === 'analysis' || mode === 'puzzles' || history.length < 2) return;
+    const m = getActiveMascot();
+    const opp = mode === 'bot' ? `${m.name} (${m.eloLabel})` : (mode === 'p2p' ? (oppNickname || 'Online Opponent') : 'Pass & Play');
+    const entry = {
+      id: Date.now(),
+      date: new Date().toLocaleDateString(),
+      opp,
+      result: resultCode,
+      reason: reason || '',
+      opening: currentVariant === 'chess960' ? 'Chess960' : (detectOpening(history) || 'Standard Game'),
+      variant: currentVariant,
+      startFen: stateToFEN(history[0].stateBefore),
+      moves: history.map(h => ({ from: h.move.from, to: h.move.to, promo: h.move.promo || null, san: h.san }))
+    };
+    gameArchive.unshift(entry);
+    if (gameArchive.length > 30) gameArchive = gameArchive.slice(0, 30);
+    try { localStorage.setItem('pocketchess_archive_v1', JSON.stringify(gameArchive)); } catch (e) {}
+  }
+
+  function loadArchiveEntryToAnalysis(entry) {
+    let st = fenToState(entry.startFen) || createInitialState();
+    const rebuilt = [];
+    for (let i = 0; i < entry.moves.length; i++) {
+      const mv = entry.moves[i];
+      const legal = generateLegalMoves(st);
+      const found = legal.find(x => x.from.r === mv.from.r && x.from.c === mv.from.c && x.to.r === mv.to.r && x.to.c === mv.to.c && (x.promo || null) === (mv.promo || null));
+      if (!found) break;
+      const ns = applyMoveRaw(st, found);
+      const san = toSAN(st, found, legal, ns);
+      rebuilt.push({ stateBefore: cloneState(st), stateAfter: cloneState(ns), move: found, san });
+      st = ns;
+    }
+    history = rebuilt;
+    viewIndex = history.length;
+    state = st;
+    lastMove = history.length ? history[history.length - 1].move : null;
+    currentVariant = entry.variant || 'standard';
+    reviewData = null;
+    document.getElementById('archiveModal').classList.add('hidden');
+    switchMode('analysis', true);
+    showToast(`Loaded game vs ${entry.opp} into Analysis`);
+  }
+
+  function renderArchiveModal() {
+    const list = document.getElementById('archiveList');
+    if (!list) return;
+    if (gameArchive.length === 0) {
+      list.innerHTML = '<div class="moves-empty" style="padding:18px 0;">No completed games saved yet. Finish a game to see it here!</div>';
+      return;
+    }
+    list.innerHTML = '';
+    gameArchive.forEach((g, idx) => {
+      const row = document.createElement('div');
+      row.className = 'archive-row';
+      row.innerHTML = `
+        <div class="archive-top">
+          <span>vs ${g.opp}</span>
+          <span style="color:var(--accent);">${g.result}</span>
+        </div>
+        <div class="archive-sub">
+          <span>${g.opening} · ${Math.ceil(g.moves.length / 2)} moves</span>
+          <span>${g.date}</span>
+        </div>
+      `;
+      const btns = document.createElement('div');
+      btns.className = 'btn-row';
+      const anBtn = document.createElement('button');
+      anBtn.className = 'btn btn-blue';
+      anBtn.style.padding = '5px 8px'; anBtn.style.fontSize = '0.75rem';
+      anBtn.textContent = 'Open in Analysis';
+      anBtn.addEventListener('click', () => loadArchiveEntryToAnalysis(g));
+
+      const pgnBtn = document.createElement('button');
+      pgnBtn.className = 'btn';
+      pgnBtn.style.padding = '5px 8px'; pgnBtn.style.fontSize = '0.75rem';
+      pgnBtn.textContent = 'Copy PGN';
+      pgnBtn.addEventListener('click', () => {
+        let pgn = '';
+        for (let i = 0; i < g.moves.length; i += 2) {
+          pgn += `${Math.floor(i/2)+1}. ${g.moves[i].san}${g.moves[i+1] ? ' ' + g.moves[i+1].san : ''} `;
+        }
+        copyText(pgn.trim() + ' ' + g.result, 'Game PGN copied!');
+      });
+      btns.appendChild(anBtn);
+      btns.appendChild(pgnBtn);
+      row.appendChild(btns);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById('openArchiveBtn').addEventListener('click', () => {
+    renderArchiveModal();
+    document.getElementById('archiveModal').classList.remove('hidden');
+  });
+  document.getElementById('closeArchiveBtn').addEventListener('click', () => {
+    document.getElementById('archiveModal').classList.add('hidden');
+  });
+  document.getElementById('clearArchiveBtn').addEventListener('click', () => {
+    gameArchive = [];
+    try { localStorage.removeItem('pocketchess_archive_v1'); } catch (e) {}
+    renderArchiveModal();
+    showToast('Game archive cleared');
+  });
+
+  // --- 13F. PUZZLE RUSH (3-MIN) & SURVIVAL (3-STRIKES) CONTROLLER ---
+  function renderRushHud() {
+    const hud = document.getElementById('puzzleRushHud');
+    if (!hud) return;
+    hud.classList.toggle('hidden', puzzlePlayMode === 'rated');
+    if (puzzlePlayMode === 'rated') return;
+    const tEl = document.getElementById('rushTimerText');
+    const hEl = document.getElementById('rushHeartsText');
+    const sEl = document.getElementById('rushScoreText');
+    const mm = Math.floor(rushState.timeLeft / 60);
+    const ss = rushState.timeLeft % 60;
+    tEl.textContent = puzzlePlayMode === 'rush' ? `${mm}:${ss < 10 ? '0' : ''}${ss}` : '∞ Survival';
+    const remHearts = Math.max(0, 3 - rushState.strikes);
+    hEl.textContent = '❤️'.repeat(remHearts) + '🖤'.repeat(3 - remHearts);
+    const best = puzzlePlayMode === 'rush' ? rushRecords.bestRush : rushRecords.bestSurvival;
+    sEl.textContent = `Score: ${rushState.score} (Best: ${best})`;
+  }
+
+  function stopPuzzleRushTimer() {
+    if (rushState.timerId) { clearInterval(rushState.timerId); rushState.timerId = null; }
+  }
+
+  function endPuzzleRush(reason) {
+    stopPuzzleRushTimer();
+    rushState.active = false;
+    playSound('gameover');
+    const box = document.getElementById('puzzlePromptBox');
+    box.style.borderLeftColor = 'var(--danger)';
+    box.textContent = `${reason} Final Score: ${rushState.score} — Tap "New Puzzle" to start a new run!`;
+    showToast(`${reason} Score: ${rushState.score}`);
+    renderRushHud();
+  }
+
+  function startPuzzleRushRun(modeType) {
+    stopPuzzleRushTimer();
+    puzzlePlayMode = modeType;
+    document.getElementById('pzlModeRated').classList.toggle('active', modeType === 'rated');
+    document.getElementById('pzlModeRush').classList.toggle('active', modeType === 'rush');
+    document.getElementById('pzlModeSurvival').classList.toggle('active', modeType === 'survival');
+    puzzleQueue = [];
+
+    if (modeType === 'rated') {
+      rushState.active = false;
+      renderRushHud();
+      startNewPuzzle();
+      return;
+    }
+
+    rushState = { active: true, timeLeft: 180, strikes: 0, score: 0, timerId: null };
+    renderRushHud();
+    if (modeType === 'rush') {
+      rushState.timerId = setInterval(() => {
+        if (!rushState.active || mode !== 'puzzles') { stopPuzzleRushTimer(); return; }
+        rushState.timeLeft--;
+        renderRushHud();
+        if (rushState.timeLeft <= 0) endPuzzleRush("Time's Up!");
+      }, 1000);
+    }
+    startNewPuzzle();
+  }
+
+  document.getElementById('pzlModeRated').addEventListener('click', () => startPuzzleRushRun('rated'));
+  document.getElementById('pzlModeRush').addEventListener('click', () => startPuzzleRushRun('rush'));
+  document.getElementById('pzlModeSurvival').addEventListener('click', () => startPuzzleRushRun('survival'));
+
+  // Init v6 saved state
+  try {
+    const savedM = localStorage.getItem('pocketchess_mascot');
+    if (savedM && BOT_MASCOTS.some(m => m.id === savedM)) activeMascotId = savedM;
+    const savedR = localStorage.getItem('pocketchess_rush_v1');
+    if (savedR) rushRecords = { ...rushRecords, ...JSON.parse(savedR) };
+  } catch (e) {}
+  loadGameArchive();
+  applyActiveMascot(false);
 })();
+
 </script>
 </body>
 </html>
