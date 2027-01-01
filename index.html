@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#161512">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
 <title>PocketChess — Offline Chess, Analysis, Chat &amp; Local Wi-Fi QR P2P</title>
 <style>
   :root {
@@ -1027,7 +1029,7 @@
 
     .mobile-mode-switcher {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 4px;
       background: var(--bg);
       padding: 3px;
@@ -1063,7 +1065,6 @@
     .side-panel[data-sheet="moves"] #localPanel,
     .side-panel[data-sheet="moves"] #p2pPanel,
     .side-panel[data-sheet="moves"] #analysisPanel,
-    .side-panel[data-sheet="moves"] #puzzlePanel,
     .side-panel[data-sheet="moves"] .card-chat {
       display: none !important;
     }
@@ -1074,7 +1075,6 @@
     .side-panel[data-sheet="chat"] #localPanel,
     .side-panel[data-sheet="chat"] #p2pPanel,
     .side-panel[data-sheet="chat"] #analysisPanel,
-    .side-panel[data-sheet="chat"] #puzzlePanel,
     .side-panel[data-sheet="chat"] .card-moves {
       display: none !important;
     }
@@ -1243,7 +1243,6 @@
     <button class="mode-tab" data-mode="local" role="tab">Pass &amp; Play</button>
     <button class="mode-tab" data-mode="p2p" role="tab">Online &amp; Wi-Fi</button>
     <button class="mode-tab" data-mode="analysis" role="tab">Analysis</button>
-    <button class="mode-tab" data-mode="puzzles" role="tab">Puzzles</button>
   </div>
 
   <div class="header-actions">
@@ -1313,7 +1312,6 @@
       <button class="mobile-mode-btn" data-mode="local">2P</button>
       <button class="mobile-mode-btn" data-mode="p2p">Online</button>
       <button class="mobile-mode-btn" data-mode="analysis">Analysis</button>
-      <button class="mobile-mode-btn" data-mode="puzzles">Puzzles</button>
     </div>
     <div id="statusBanner" class="status-banner">
       <div>
@@ -1575,55 +1573,6 @@
         <button id="loadFenBtn" class="btn btn-blue">Load FEN</button>
         <button id="copyFenBtn" class="btn">Copy FEN</button>
         <button id="resetAnalysisBtn" class="btn">Reset Board</button>
-      </div>
-    </div>
-
-    <!-- Offline Verified Puzzle Generator Card -->
-    <div id="puzzlePanel" class="card hidden">
-      <div style="display:flex;align-items:center;justify-content:space-between;">
-        <div class="section-title">Offline Puzzle Generator</div>
-        <span id="puzzleBadge" class="status-sub">Engine Verified</span>
-      </div>
-
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:7px 10px;font-size:0.78rem;">
-        <span id="puzzleStatsText" style="font-weight:700;">Elo: 1200 · Streak: 0 · Solved: 0</span>
-        <span id="puzzleThemeTag" style="color:var(--accent);font-weight:700;font-size:0.73rem;white-space:nowrap;">Mate in 1</span>
-      </div>
-
-      <div class="control-grid">
-        <div class="field">
-          <label for="puzzleTypeSelect">Theme</label>
-          <select id="puzzleTypeSelect">
-            <option value="mixed" selected>Mixed (All)</option>
-            <option value="m1">Mate in 1</option>
-            <option value="m2">Mate in 2</option>
-            <option value="m3">Mate in 3 (Hard)</option>
-            <option value="tactic">Real-Game Tactic</option>
-            <option value="combo">2-Move Combo (Hard)</option>
-            <option value="endgame">Endgame Technique</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="puzzleDiffSelect">Difficulty</label>
-          <select id="puzzleDiffSelect">
-            <option value="easy">Easy (~1000)</option>
-            <option value="medium" selected>Medium (~1450)</option>
-            <option value="hard">Hard (~1850+)</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="puzzlePromptBox" style="background:var(--surface-2);border-left:4px solid var(--blue);border-radius:6px;padding:8px 10px;font-size:0.83rem;font-weight:600;">
-        Tap "New Puzzle" to generate a verified tactic!
-      </div>
-
-      <div class="btn-row">
-        <button id="newPuzzleBtn" class="btn btn-primary">New Puzzle</button>
-        <button id="puzzleHintBtn" class="btn btn-blue">Hint</button>
-      </div>
-      <div class="btn-row">
-        <button id="puzzleRetryBtn" class="btn">Retry</button>
-        <button id="puzzleSolveBtn" class="btn">Show Solution</button>
       </div>
     </div>
 
@@ -2391,10 +2340,6 @@
   let gameOverMsg = null;
   let gameRecorded = false;
   let botStats = { w: 0, d: 0, l: 0 };
-  // Offline Verified Puzzle Generator state
-  let puzzleActive = null; // { startState, type, label, solutionMoves:[{from,to,promo}], step:0, solved:false, failed:false, hintLevel:0 }
-  let puzzleStats = { streak: 0, solved: 0, rating: 1200 };
-  let puzzleHintArrow = null;
 
   // Analysis state
   let bestMoveArrow = null; // {from, to, san}
@@ -2602,9 +2547,6 @@
     if (mode === 'analysis' && bestMoveArrow && document.getElementById('showArrowToggle').checked) {
       drawArrow(bestMoveArrow.from, bestMoveArrow.to);
     }
-    if (mode === 'puzzles' && puzzleHintArrow) {
-      drawArrow(puzzleHintArrow.from, puzzleHintArrow.to);
-    }
 
     if (dragging) {
       const img = PIECE_IMAGES[dragging.piece];
@@ -2739,7 +2681,6 @@
   function canInteract() {
     if (pendingPromo || botThinking) return false;
     if (mode === 'analysis') return !gameOver;
-    if (mode === 'puzzles') return !!(puzzleActive && !puzzleActive.solved && !botThinking);
     if (gameOver) return false;
     if (mode === 'bot' && state.turn !== humanColor) return false;
     if (mode === 'p2p') {
@@ -2791,8 +2732,8 @@
   function renderClocks() {
     const topColor = flipped ? 'w' : 'b';
     const botColor = flipped ? 'b' : 'w';
-    topClock.textContent = mode === 'analysis' ? 'ANL' : (mode === 'puzzles' ? 'PZL' : formatClock(clocks[topColor]));
-    bottomClock.textContent = mode === 'analysis' ? 'ANL' : (mode === 'puzzles' ? 'PZL' : formatClock(clocks[botColor]));
+    topClock.textContent = mode === 'analysis' ? 'ANL' : formatClock(clocks[topColor]);
+    bottomClock.textContent = mode === 'analysis' ? 'ANL' : formatClock(clocks[botColor]);
     topClock.classList.toggle('low-time', mode !== 'analysis' && baseSeconds > 0 && clocks[topColor] <= 20);
     bottomClock.classList.toggle('low-time', mode !== 'analysis' && baseSeconds > 0 && clocks[botColor] <= 20);
   }
@@ -2857,7 +2798,7 @@
   }
 
   function saveGameProgress() {
-    if (mode === 'p2p' || mode === 'puzzles') return;
+    if (mode === 'p2p') return;
     try {
       const payload = {
         mode, state, history, viewIndex, lastMove, flipped, humanColor,
@@ -2877,12 +2818,6 @@
         }
       }
       renderBotStats();
-      const rawPStats = localStorage.getItem('pocketchess_puzzle_stats');
-      if (rawPStats) {
-        const ps = JSON.parse(rawPStats);
-        if (ps && typeof ps.solved === 'number') puzzleStats = { streak: ps.streak || 0, solved: ps.solved || 0 };
-      }
-      renderPuzzleStats();
 
       const rawCfg = localStorage.getItem('pocketchess_settings');
       if (rawCfg) {
@@ -2926,7 +2861,6 @@
           document.getElementById('localPanel').classList.toggle('hidden', mode !== 'local');
           document.getElementById('p2pPanel').classList.toggle('hidden', mode !== 'p2p');
           document.getElementById('analysisPanel').classList.toggle('hidden', mode !== 'analysis');
-    document.getElementById('puzzlePanel').classList.toggle('hidden', mode !== 'puzzles');
 
           startClock();
           updateUI();
@@ -2951,7 +2885,7 @@
     if (mode === 'bot') {
       topName.textContent = topColor === humanColor ? 'You' : `Offline Bot (Lv. ${lv})`;
       bottomName.textContent = botColor === humanColor ? 'You' : `Offline Bot (Lv. ${lv})`;
-    } else if (mode === 'local' || mode === 'analysis' || mode === 'puzzles') {
+    } else if (mode === 'local' || mode === 'analysis') {
       topName.textContent = topColor === 'w' ? 'White' : 'Black';
       bottomName.textContent = botColor === 'w' ? 'White' : 'Black';
     } else {
@@ -2992,7 +2926,6 @@
       if (checked) statusBanner.classList.add('check');
       statusText.textContent = `${turnLabel} to move${checked ? ' — Check!' : ''}`;
       if (mode === 'analysis') statusSub.textContent = 'Analysis mode — move both sides freely';
-      else if (mode === 'puzzles') statusSub.textContent = puzzleActive ? puzzleActive.label : 'Puzzle mode';
       else if (mode === 'bot') statusSub.textContent = state.turn === humanColor ? 'Your turn' : 'Bot turn';
       else if (mode === 'p2p') {
         const myColor = p2pRole === 'host' ? 'w' : 'b';
@@ -3017,8 +2950,8 @@
     }
 
     evalBar.classList.toggle('hidden', mode !== 'analysis');
-    document.getElementById('undoBtn').disabled = mode === 'p2p' || mode === 'puzzles' || history.length === 0 || botThinking;
-    document.getElementById('resignBtn').disabled = gameOver || mode === 'analysis' || mode === 'puzzles' || (mode === 'p2p' && !p2pConnected);
+    document.getElementById('undoBtn').disabled = mode === 'p2p' || history.length === 0 || botThinking;
+    document.getElementById('resignBtn').disabled = gameOver || mode === 'analysis' || (mode === 'p2p' && !p2pConnected);
 
     if (mobileStatusPill) mobileStatusPill.textContent = statusText.textContent;
     renderClocks();
@@ -3026,10 +2959,6 @@
   }
 
   function executeMove(m, fromRemote = false) {
-    if (mode === 'puzzles') {
-      if (!fromRemote && puzzleActive && !puzzleActive.solved) handlePuzzleMove(m);
-      return;
-    }
     // If analyzing from an earlier move, branch/truncate future moves
     if (mode === 'analysis' && viewIndex < history.length) {
       history = history.slice(0, viewIndex);
@@ -4078,586 +4007,6 @@
   /* =========================================================
      12. MODE TABS, ANALYSIS, CHAT & CONTROLS
      ========================================================= */
-  /* =========================================================
-     11B. ENGINE-VERIFIED OFFLINE PUZZLE GENERATOR
-     ========================================================= */
-  function renderPuzzleStats() {
-    if (!puzzleStats.rating) puzzleStats.rating = 1200;
-    const el = document.getElementById('puzzleStatsText');
-    if (el) el.textContent = `Elo: ${puzzleStats.rating} · Streak: ${puzzleStats.streak} · Solved: ${puzzleStats.solved}`;
-  }
-
-  function savePuzzleStats() {
-    try { localStorage.setItem('pocketchess_puzzle_stats', JSON.stringify(puzzleStats)); } catch (e) {}
-    renderPuzzleStats();
-  }
-
-  function updatePuzzleElo(won, puzzleElo) {
-    if (!puzzleStats.rating) puzzleStats.rating = 1200;
-    const expected = 1 / (1 + Math.pow(10, (puzzleElo - puzzleStats.rating) / 400));
-    const delta = Math.round(32 * ((won ? 1 : 0) - expected));
-    puzzleStats.rating = Math.max(400, Math.min(2800, puzzleStats.rating + delta));
-    return delta;
-  }
-
-  function makeEmptyState(turn = 'w') {
-    return {
-      board: Array.from({ length: 8 }, () => Array(8).fill(null)),
-      turn,
-      castling: { wK: false, wQ: false, bK: false, bQ: false },
-      ep: null,
-      halfmove: 0,
-      fullmove: 1,
-      posCounts: {}
-    };
-  }
-
-  function randInt(n) { return Math.floor(Math.random() * n); }
-
-  function placeRandomEmpty(board, piece, rowMin = 0, rowMax = 7) {
-    for (let tries = 0; tries < 40; tries++) {
-      const r = rowMin + randInt(rowMax - rowMin + 1);
-      const c = randInt(8);
-      if (!board[r][c]) { board[r][c] = piece; return { r, c }; }
-    }
-    return null;
-  }
-
-  function isValidPuzzlePos(s) {
-    const wk = findKing(s.board, 'w'), bk = findKing(s.board, 'b');
-    if (!wk || !bk) return false;
-    if (Math.abs(wk.r - bk.r) <= 1 && Math.abs(wk.c - bk.c) <= 1) return false;
-    const opp = s.turn === 'w' ? 'b' : 'w';
-    if (inCheck(s.board, opp)) return false;
-    return true;
-  }
-
-  // Exact Mate-in-1 check
-  function findMateIn1Moves(s) {
-    const legal = generateLegalMoves(s);
-    const mates = [];
-    for (let i = 0; i < legal.length; i++) {
-      const ns = applyMoveRaw(s, legal[i]);
-      if (inCheck(ns.board, ns.turn) && generateLegalMoves(ns).length === 0) {
-        mates.push(legal[i]);
-      }
-    }
-    return mates;
-  }
-
-  // Exact Mate-in-2 check (rejects M1 and multi-solution cooks)
-  function findUniqueMateIn2(s) {
-    if (findMateIn1Moves(s).length > 0) return null;
-    const legal = generateLegalMoves(s);
-    const winning = [];
-    for (let i = 0; i < legal.length; i++) {
-      const m1 = legal[i];
-      const s1 = applyMoveRaw(s, m1);
-      const replies = generateLegalMoves(s1);
-      if (replies.length === 0) continue;
-      let allMate = true;
-      for (let j = 0; j < replies.length; j++) {
-        const s2 = applyMoveRaw(s1, replies[j]);
-        if (findMateIn1Moves(s2).length === 0) { allMate = false; break; }
-      }
-      if (allMate) {
-        winning.push({ m1, reply: replies[0] });
-        if (winning.length > 1) return null;
-      }
-    }
-    if (winning.length !== 1) return null;
-    const w = winning[0];
-    const s1 = applyMoveRaw(s, w.m1);
-    const s2 = applyMoveRaw(s1, w.reply);
-    const m2 = findMateIn1Moves(s2)[0];
-    return { m1: w.m1, reply: w.reply, m2 };
-  }
-
-  // Helper for Mate-in-3 verification: checks if position has any forced M2
-  function hasForcedMateIn2(s, checksOnly = false) {
-    const legal = generateLegalMoves(s);
-    for (let i = 0; i < legal.length; i++) {
-      const m1 = legal[i];
-      const s1 = applyMoveRaw(s, m1);
-      if (checksOnly && !inCheck(s1.board, s1.turn)) continue;
-      const replies = generateLegalMoves(s1);
-      if (replies.length === 0 || replies.length > 6) continue;
-      let allMate = true;
-      for (let j = 0; j < replies.length; j++) {
-        const s2 = applyMoveRaw(s1, replies[j]);
-        if (findMateIn1Moves(s2).length === 0) { allMate = false; break; }
-      }
-      if (allMate) {
-        const s2 = applyMoveRaw(s1, replies[0]);
-        const m2 = findMateIn1Moves(s2)[0];
-        return { m1, reply: replies[0], m2 };
-      }
-    }
-    return null;
-  }
-
-  // Exact Mate-in-3 check: unique forcing 5-ply checkmate (rejects M1, M2, and cooks)
-  function findUniqueMateIn3(s) {
-    if (findMateIn1Moves(s).length > 0) return null;
-    if (hasForcedMateIn2(s, false)) return null;
-    const legal = generateLegalMoves(s);
-    const winning = [];
-    for (let i = 0; i < legal.length; i++) {
-      const m1 = legal[i];
-      const s1 = applyMoveRaw(s, m1);
-      if (!inCheck(s1.board, s1.turn)) continue;
-      const replies = generateLegalMoves(s1);
-      if (replies.length === 0 || replies.length > 4) continue;
-      let allM2 = true;
-      let bestLine = null;
-      for (let j = 0; j < replies.length; j++) {
-        const s2 = applyMoveRaw(s1, replies[j]);
-        if (findMateIn1Moves(s2).length > 0) { allM2 = false; break; }
-        const m2res = hasForcedMateIn2(s2, true);
-        if (!m2res) { allM2 = false; break; }
-        if (!bestLine) bestLine = { r1: replies[j], m2: m2res.m1, r2: m2res.reply, m3: m2res.m2 };
-      }
-      if (allM2 && bestLine) {
-        winning.push({ m1, ...bestLine });
-        if (winning.length > 1) return null;
-      }
-    }
-    return winning.length === 1 ? winning[0] : null;
-  }
-
-  // Real chess opening lines for realistic middlegame puzzle generation
-  const PUZZLE_OPENINGS = [
-    ['e2e4','e7e5','g1f3','b8c6','f1c4','f8c5','c2c3','g8f6','d2d4','e5d4'],
-    ['e2e4','c7c5','g1f3','d7d6','d2d4','c5d4','f3d4','g8f6','b1c3','a7a6'],
-    ['d2d4','d7d5','c2c4','e7e6','b1c3','g8f6','c1g5','f8e7','e2e3','e8g8'],
-    ['e2e4','e7e6','d2d4','d7d5','b1c3','g8f6','e4e5','f6d7','f2f4','c7c5'],
-    ['e2e4','c7c6','d2d4','d7d5','b1c3','d5e4','c3e4','c8f5','e4g3','f5g6'],
-    ['e2e4','e7e5','g1f3','b8c6','f1b5','a7a6','b5a4','g8f6','e1g1','f8e7'],
-    ['d2d4','g8f6','c2c4','g7g6','b1c3','f8g7','e2e4','d7d6','g1f3','e8g8'],
-    ['e2e4','e7e5','g1f3','b8c6','d2d4','e5d4','f3d4','f8c5','c1e3','d8f6'],
-    ['d2d4','d7d5','c1f4','g8f6','e2e3','c7c5','c2c3','b8c6','b1d2','e7e6'],
-    ['e2e4','d7d5','e4d5','d8d5','b1c3','d5a5','d2d4','g8f6','g1f3','c8f5'],
-    ['e2e4','e7e5','b1c3','g8f6','f2f4','d7d5','f4e5','f6e4','g1f3','f8e7'],
-    ['c2c4','e7e5','b1c3','g8f6','g2g3','d7d5','c4d5','f6d5','f1g2','d5b6']
-  ];
-
-  function puzzleUciToMove(s, uci) {
-    const fc = uci.charCodeAt(0) - 97, fr = 8 - parseInt(uci[1], 10);
-    const tc = uci.charCodeAt(2) - 97, tr = 8 - parseInt(uci[3], 10);
-    const promo = uci[4] ? uci[4].toUpperCase() : null;
-    const legal = generateLegalMoves(s);
-    return legal.find(m => m.from.r === fr && m.from.c === fc && m.to.r === tr && m.to.c === tc && (!promo || m.promo === promo));
-  }
-
-  function fastPlayRealisticPos(extraPlies) {
-    let s = createInitialState();
-    const line = PUZZLE_OPENINGS[randInt(PUZZLE_OPENINGS.length)];
-    const cut = Math.min(line.length, 4 + randInt(line.length - 3));
-    for (let i = 0; i < cut; i++) {
-      const m = puzzleUciToMove(s, line[i]);
-      if (!m) break;
-      s = applyMoveRaw(s, m);
-    }
-    for (let p = 0; p < extraPlies; p++) {
-      const legal = generateLegalMoves(s);
-      if (legal.length === 0) break;
-      if (p === extraPlies - 1) {
-        s = applyMoveRaw(s, legal[randInt(legal.length)]);
-        break;
-      }
-      const scored = [];
-      for (let i = 0; i < legal.length; i++) {
-        const ns = applyMoveRaw(s, legal[i]);
-        const sc = (s.turn === 'w' ? 1 : -1) * evaluateBoard(ns);
-        scored.push({ m: legal[i], sc });
-      }
-      scored.sort((a, b) => b.sc - a.sc);
-      s = applyMoveRaw(s, scored[randInt(Math.min(5, scored.length))].m);
-    }
-    return s;
-  }
-
-  // 1. Verified Mate-in-1 Generator
-  function generateMateIn1() {
-    const turn = Math.random() < 0.5 ? 'w' : 'b';
-    const opp = turn === 'w' ? 'b' : 'w';
-    for (let attempt = 0; attempt < 260; attempt++) {
-      const s = makeEmptyState(turn);
-      const b = s.board;
-      const pattern = randInt(3);
-      if (pattern === 0) {
-        const edgeRow = Math.random() < 0.5 ? 0 : 7;
-        const kc = 1 + randInt(6);
-        b[edgeRow][kc] = opp + 'K';
-        const shieldRow = edgeRow === 0 ? 1 : 6;
-        for (let dc = -1; dc <= 1; dc++) {
-          if (kc + dc >= 0 && kc + dc < 8) b[shieldRow][kc + dc] = opp + 'P';
-        }
-        placeRandomEmpty(b, turn + 'K', edgeRow === 0 ? 5 : 1, edgeRow === 0 ? 7 : 2);
-        placeRandomEmpty(b, turn + (Math.random() < 0.65 ? 'R' : 'Q'), 2, 5);
-        if (Math.random() < 0.5) placeRandomEmpty(b, opp + 'R', 2, 5);
-        if (Math.random() < 0.5) placeRandomEmpty(b, turn + 'N', 2, 5);
-      } else if (pattern === 1) {
-        const edgeRow = Math.random() < 0.5 ? 0 : 7;
-        const kc = randInt(8);
-        b[edgeRow][kc] = opp + 'K';
-        const kingSupportRow = edgeRow === 0 ? 2 : 5;
-        b[kingSupportRow][Math.max(0, Math.min(7, kc + (randInt(3) - 1)))] = turn + 'K';
-        placeRandomEmpty(b, turn + 'Q', 1, 6);
-        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'B' : 'N'), 1, 6);
-        if (Math.random() < 0.6) placeRandomEmpty(b, opp + 'P', 1, 6);
-      } else {
-        const edgeRow = Math.random() < 0.5 ? 0 : 7;
-        const kc = randInt(8);
-        b[edgeRow][kc] = opp + 'K';
-        const guardRow = edgeRow === 0 ? 1 : 6;
-        const gc = (kc + 3 + randInt(3)) % 8;
-        b[guardRow][gc] = turn + 'R';
-        placeRandomEmpty(b, turn + 'K', 3, 5);
-        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'Q'), 2, 5);
-        if (Math.random() < 0.5) placeRandomEmpty(b, opp + 'N', 2, 5);
-      }
-      if (!isValidPuzzlePos(s)) continue;
-      const mates = findMateIn1Moves(s);
-      if (mates.length === 1) {
-        s.posCounts[positionKey(s)] = 1;
-        return {
-          startState: s, type: 'm1', theme: 'Mate in 1', elo: 950,
-          label: `${turn === 'w' ? 'White' : 'Black'} to move — Find Mate in 1!`,
-          solution: [mates[0]]
-        };
-      }
-    }
-    return null;
-  }
-
-  // 2. Verified Mate-in-2 Generator (with realistic castled-king & defender setups on Medium/Hard)
-  function generateMateIn2(hard = false) {
-    const turn = Math.random() < 0.5 ? 'w' : 'b';
-    const opp = turn === 'w' ? 'b' : 'w';
-    for (let attempt = 0; attempt < 260; attempt++) {
-      const s = makeEmptyState(turn);
-      const b = s.board;
-      const cornerR = Math.random() < 0.5 ? 0 : 7;
-      const cornerC = Math.random() < 0.5 ? 0 : 7;
-      const kr = cornerR + (cornerR === 0 ? randInt(2) : -randInt(2));
-      const kc = cornerC + (cornerC === 0 ? randInt(2) : -randInt(2));
-      b[kr][kc] = opp + 'K';
-
-      if (hard || Math.random() < 0.55) {
-        // Realistic king shelter + defenders (harder sacrificial/mating-net M2)
-        const shieldR = cornerR === 0 ? 1 : 6;
-        for (let dc = -1; dc <= 1; dc++) {
-          if (kc + dc >= 0 && kc + dc < 8 && Math.random() < 0.55 && !b[shieldR][kc + dc]) {
-            b[shieldR][kc + dc] = opp + 'P';
-          }
-        }
-        placeRandomEmpty(b, turn + 'K', cornerR === 0 ? 5 : 0, cornerR === 0 ? 7 : 2);
-        placeRandomEmpty(b, turn + 'Q', 1, 6);
-        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'N'), 1, 6);
-        if (Math.random() < 0.5) placeRandomEmpty(b, turn + 'B', 1, 6);
-        if (Math.random() < 0.65) placeRandomEmpty(b, opp + 'R', cornerR === 0 ? 0 : 5, cornerR === 0 ? 2 : 7);
-      } else {
-        const ar = Math.max(0, Math.min(7, kr + (kr < 4 ? 2 : -2)));
-        const ac = Math.max(0, Math.min(7, kc + (kc < 4 ? 2 : -2)));
-        if (!b[ar][ac]) b[ar][ac] = turn + 'K'; else continue;
-        placeRandomEmpty(b, turn + 'Q', 1, 6);
-        placeRandomEmpty(b, turn + (Math.random() < 0.5 ? 'R' : 'B'), 1, 6);
-        if (Math.random() < 0.45) placeRandomEmpty(b, opp + 'P', 1, 6);
-      }
-
-      if (!isValidPuzzlePos(s)) continue;
-      const found = findUniqueMateIn2(s);
-      if (found) {
-        s.posCounts[positionKey(s)] = 1;
-        const isQuiet = !inCheck(applyMoveRaw(s, found.m1).board, opp);
-        return {
-          startState: s, type: 'm2',
-          theme: isQuiet ? 'Quiet Mate in 2' : 'Mate in 2',
-          elo: isQuiet ? 1650 : 1400,
-          label: `${turn === 'w' ? 'White' : 'Black'} to move — Forced Mate in 2!`,
-          solution: [found.m1, found.reply, found.m2]
-        };
-      }
-    }
-    return null;
-  }
-
-  // 3. Verified Mate-in-3 Generator (Hard — forced 5-ply checkmate, zero cooks)
-  function generateMateIn3() {
-    const turn = Math.random() < 0.5 ? 'w' : 'b';
-    const opp = turn === 'w' ? 'b' : 'w';
-    for (let attempt = 0; attempt < 340; attempt++) {
-      const s = makeEmptyState(turn);
-      const b = s.board;
-      const edgeR = Math.random() < 0.5 ? 0 : 7;
-      const kc = randInt(2) === 0 ? randInt(2) : (6 + randInt(2));
-      b[edgeR][kc] = opp + 'K';
-      const shieldR = edgeR === 0 ? 1 : 6;
-      for (let dc = -1; dc <= 1; dc++) {
-        if (kc + dc >= 0 && kc + dc < 8 && Math.random() < 0.6) b[shieldR][kc + dc] = opp + 'P';
-      }
-      placeRandomEmpty(b, turn + 'K', edgeR === 0 ? 5 : 0, edgeR === 0 ? 7 : 2);
-      placeRandomEmpty(b, turn + 'Q', 1, 6);
-      placeRandomEmpty(b, turn + (Math.random() < 0.55 ? 'R' : 'N'), 1, 6);
-      if (Math.random() < 0.55) placeRandomEmpty(b, turn + 'B', 1, 6);
-      if (Math.random() < 0.65) placeRandomEmpty(b, opp + 'R', edgeR === 0 ? 0 : 5, edgeR === 0 ? 2 : 7);
-      if (!isValidPuzzlePos(s)) continue;
-      const found = findUniqueMateIn3(s);
-      if (found) {
-        s.posCounts[positionKey(s)] = 1;
-        return {
-          startState: s, type: 'm3', theme: 'Mate in 3', elo: 1850,
-          label: `${turn === 'w' ? 'White' : 'Black'} to move — Forced Mate in 3!`,
-          solution: [found.m1, found.r1, found.m2, found.r2, found.m3]
-        };
-      }
-    }
-    return null;
-  }
-
-  // 4. Real-Game Tactical & 2-Move Combination Generator (mined from real openings!)
-  function generateRealGameTactic(requireCombo = false) {
-    const maxAttempts = requireCombo ? 45 : 32;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      const s = fastPlayRealisticPos(3 + randInt(9));
-      const legal = generateLegalMoves(s);
-      if (legal.length < 8) continue;
-      if (findMateIn1Moves(s).length > 0) continue;
-
-      const qScored = [];
-      for (let i = 0; i < legal.length; i++) {
-        const ns = applyMoveRaw(s, legal[i]);
-        const sc = -negamax(ns, 0, -50000, 50000, true);
-        qScored.push({ m: legal[i], sc, ns });
-      }
-      qScored.sort((a, b) => b.sc - a.sc);
-      if (qScored[0].sc < 120) continue;
-
-      const cand = qScored.slice(0, Math.min(7, qScored.length));
-      const d1 = cand.map(c => ({ m: c.m, ns: c.ns, sc: -negamax(c.ns, 1, -50000, 50000, true) }));
-      d1.sort((a, b) => b.sc - a.sc);
-      const gap = d1[0].sc - d1[1].sc;
-      if (d1[0].sc < 200 || gap < (requireCombo ? 240 : 220)) continue;
-
-      if (!requireCombo) {
-        const m1 = d1[0].m;
-        const isCheck = inCheck(d1[0].ns.board, d1[0].ns.turn);
-        const theme = !m1.captured ? (isCheck ? 'Forcing Check' : 'Tactical Shot') : 'Win Material';
-        s.posCounts[positionKey(s)] = 1;
-        return {
-          startState: s, type: 'tactic', theme, elo: !m1.captured ? 1500 : 1250,
-          label: `${s.turn === 'w' ? 'White' : 'Black'} to move — Find the winning tactic!`,
-          solution: [m1]
-        };
-      }
-
-      // Hard: 2-Move Forced Combination (Player 1 -> Best Opp Defense -> Unique Player 2)
-      const s1 = d1[0].ns;
-      const oppMoves = generateLegalMoves(s1);
-      if (oppMoves.length === 0) continue;
-      const oppQ = oppMoves.map(m => {
-        const ns = applyMoveRaw(s1, m);
-        return { m, ns, sc: -negamax(ns, 0, -50000, 50000, true) };
-      }).sort((a, b) => b.sc - a.sc).slice(0, Math.min(5, oppMoves.length));
-      const bestOpp = oppQ.map(o => ({ ...o, sc: -negamax(o.ns, 1, -50000, 50000, true) }))
-        .sort((a, b) => b.sc - a.sc)[0];
-
-      const s2 = bestOpp.ns;
-      const p2Legal = generateLegalMoves(s2);
-      if (p2Legal.length < 2) continue;
-      const p2Q = p2Legal.map(m => {
-        const ns = applyMoveRaw(s2, m);
-        return { m, ns, sc: -negamax(ns, 0, -50000, 50000, true) };
-      }).sort((a, b) => b.sc - a.sc).slice(0, Math.min(6, p2Legal.length));
-      const p2D1 = p2Q.map(c => ({ ...c, sc: -negamax(c.ns, 1, -50000, 50000, true) }))
-        .sort((a, b) => b.sc - a.sc);
-      if (p2D1[0].sc >= 220 && (p2D1[0].sc - p2D1[1].sc) >= 160) {
-        s.posCounts[positionKey(s)] = 1;
-        return {
-          startState: s, type: 'combo', theme: '2-Move Combo', elo: 1850,
-          label: `${s.turn === 'w' ? 'White' : 'Black'} to move — Find the 2-move combination!`,
-          solution: [d1[0].m, bestOpp.m, p2D1[0].m]
-        };
-      }
-    }
-    return null;
-  }
-
-  // 5. Smart Endgame Technique Generator (Rook/Minor + Pawn endgames, no trivial 7th-rank pushes)
-  function generateEndgamePuzzle() {
-    const turn = Math.random() < 0.5 ? 'w' : 'b';
-    const opp = turn === 'w' ? 'b' : 'w';
-    for (let attempt = 0; attempt < 90; attempt++) {
-      const s = makeEmptyState(turn);
-      const b = s.board;
-      placeRandomEmpty(b, turn + 'K', 2, 5);
-      placeRandomEmpty(b, opp + 'K', 2, 5);
-      const pRowT = turn === 'w' ? (2 + randInt(2)) : (4 + randInt(2));
-      const pRowO = opp === 'w' ? (2 + randInt(2)) : (4 + randInt(2));
-      placeRandomEmpty(b, turn + 'P', pRowT, pRowT);
-      placeRandomEmpty(b, opp + 'P', pRowO, pRowO);
-      if (Math.random() < 0.7) placeRandomEmpty(b, turn + 'P', 2, 5);
-      if (Math.random() < 0.7) placeRandomEmpty(b, opp + 'P', 2, 5);
-      const pType = Math.random() < 0.6 ? 'R' : (Math.random() < 0.5 ? 'B' : 'N');
-      placeRandomEmpty(b, turn + pType, 1, 6);
-      placeRandomEmpty(b, opp + pType, 1, 6);
-      if (!isValidPuzzlePos(s)) continue;
-      if (findMateIn1Moves(s).length > 0) continue;
-      const legal = generateLegalMoves(s);
-      if (legal.length < 5) continue;
-      const scored = legal.map(m => ({ m, sc: -negamax(applyMoveRaw(s, m), 2, -50000, 50000, true) }));
-      scored.sort((a, b) => b.sc - a.sc);
-      if (scored[0].sc >= 220 && (scored[0].sc - scored[1].sc) >= 220) {
-        s.posCounts[positionKey(s)] = 1;
-        return {
-          startState: s, type: 'endgame', theme: 'Endgame Technique', elo: 1550,
-          label: `${turn === 'w' ? 'White' : 'Black'} to move — Find the winning endgame move!`,
-          solution: [scored[0].m]
-        };
-      }
-    }
-    return null;
-  }
-
-  let puzzleGenBusy = false;
-  function startNewPuzzle() {
-    if (puzzleGenBusy) return;
-    puzzleGenBusy = true;
-    const pick = document.getElementById('puzzleTypeSelect').value;
-    const diff = (document.getElementById('puzzleDiffSelect') || { value: 'medium' }).value;
-    const box = document.getElementById('puzzlePromptBox');
-    box.style.borderLeftColor = 'var(--blue)';
-    box.textContent = 'Generating engine-verified puzzle...';
-
-    setTimeout(() => {
-      let target = pick;
-      if (pick === 'mixed') {
-        const r = Math.random();
-        if (diff === 'easy') target = r < 0.45 ? 'm1' : (r < 0.8 ? 'tactic' : 'endgame');
-        else if (diff === 'medium') target = r < 0.3 ? 'm2' : (r < 0.65 ? 'tactic' : (r < 0.85 ? 'endgame' : 'combo'));
-        else target = r < 0.38 ? 'm3' : (r < 0.72 ? 'combo' : (r < 0.88 ? 'm2' : 'endgame'));
-      }
-
-      let p = null;
-      if (target === 'm1') p = generateMateIn1();
-      else if (target === 'm2') p = generateMateIn2(diff === 'hard') || generateMateIn1();
-      else if (target === 'm3') p = generateMateIn3() || generateMateIn2(true) || generateMateIn1();
-      else if (target === 'combo') p = generateRealGameTactic(true) || generateMateIn3() || generateRealGameTactic(false);
-      else if (target === 'endgame') p = generateEndgamePuzzle() || generateMateIn2(false);
-      else p = generateRealGameTactic(diff === 'hard') || generateRealGameTactic(false) || generateEndgamePuzzle();
-
-      puzzleGenBusy = false;
-      if (!p) {
-        box.textContent = 'Tap "New Puzzle" to try again.';
-        showToast('Could not generate puzzle — tap New Puzzle again');
-        return;
-      }
-
-      puzzleActive = { ...p, step: 0, solved: false, failed: false, hintLevel: 0 };
-      puzzleHintArrow = null;
-      state = cloneState(p.startState);
-      history = [];
-      viewIndex = 0;
-      lastMove = null;
-      selectedSq = null;
-      legalForSelected = [];
-      gameOver = false;
-      gameOverMsg = null;
-      flipped = p.startState.turn === 'b';
-
-      document.getElementById('puzzleThemeTag').textContent = p.theme;
-      const badge = document.getElementById('puzzleBadge');
-      if (badge) badge.textContent = `~${p.elo || 1300} Elo · Verified`;
-      box.style.borderLeftColor = 'var(--blue)';
-      box.textContent = p.label;
-      updateUI();
-      resizeBoard();
-      if (window.innerWidth <= 860) closeMobileSheet();
-    }, 15);
-  }
-
-  function handlePuzzleMove(m) {
-    const expected = puzzleActive.solution[puzzleActive.step];
-    const isExact = expected && m.from.r === expected.from.r && m.from.c === expected.from.c &&
-      m.to.r === expected.to.r && m.to.c === expected.to.c && (m.promo || null) === (expected.promo || null);
-
-    const ns = applyMoveRaw(state, m);
-    const isFinalMate = (puzzleActive.step === puzzleActive.solution.length - 1) &&
-      inCheck(ns.board, ns.turn) && generateLegalMoves(ns).length === 0;
-
-    if (!isExact && !isFinalMate) {
-      const firstFail = !puzzleActive.failed;
-      puzzleActive.failed = true;
-      puzzleStats.streak = 0;
-      const delta = firstFail ? updatePuzzleElo(false, puzzleActive.elo || 1300) : 0;
-      savePuzzleStats();
-      playSound('check');
-      const box = document.getElementById('puzzlePromptBox');
-      box.style.borderLeftColor = 'var(--danger)';
-      box.textContent = firstFail ? `Not the best move (${delta} Elo) — try again!` : 'Not the best move — try again!';
-      showToast('Wrong move — try again!');
-      selectedSq = null;
-      legalForSelected = [];
-      updateUI();
-      return;
-    }
-
-    puzzleHintArrow = null;
-    const allLegal = generateLegalMoves(state);
-    const san = toSAN(state, m, allLegal, ns);
-    history.push({ stateBefore: cloneState(state), stateAfter: cloneState(ns), move: m, san });
-    viewIndex = history.length;
-    state = ns;
-    lastMove = m;
-    selectedSq = null;
-    legalForSelected = [];
-    puzzleActive.step++;
-
-    if (puzzleActive.step >= puzzleActive.solution.length || isFinalMate) {
-      puzzleActive.solved = true;
-      let deltaTxt = '';
-      if (!puzzleActive.failed) {
-        puzzleStats.streak++;
-        const delta = updatePuzzleElo(true, puzzleActive.elo || 1300);
-        deltaTxt = ` (+${delta} Elo)`;
-      }
-      puzzleStats.solved++;
-      savePuzzleStats();
-      playSound('gameover');
-      const box = document.getElementById('puzzlePromptBox');
-      box.style.borderLeftColor = 'var(--accent)';
-      box.textContent = `Solved!${deltaTxt} Tap "New Puzzle" for the next one.`;
-      showToast(`Puzzle Solved!${deltaTxt}`);
-      updateUI();
-      return;
-    }
-
-    playSound(m.captured ? 'capture' : 'move');
-    botThinking = true;
-    const rem = Math.ceil((puzzleActive.solution.length - puzzleActive.step) / 2);
-    const box = document.getElementById('puzzlePromptBox');
-    box.style.borderLeftColor = 'var(--accent)';
-    box.textContent = rem === 1 ? 'Good move! Finish the sequence...' : `Good move! ${rem} moves left...`;
-    updateUI();
-
-    setTimeout(() => {
-      if (mode !== 'puzzles' || !puzzleActive) { botThinking = false; return; }
-      const reply = puzzleActive.solution[puzzleActive.step];
-      const allL = generateLegalMoves(state);
-      const ns2 = applyMoveRaw(state, reply);
-      const san2 = toSAN(state, reply, allL, ns2);
-      history.push({ stateBefore: cloneState(state), stateAfter: cloneState(ns2), move: reply, san: san2 });
-      viewIndex = history.length;
-      state = ns2;
-      lastMove = reply;
-      puzzleActive.step++;
-      botThinking = false;
-      playSound(reply.captured ? 'capture' : 'move');
-      updateUI();
-    }, 320);
-  }
-
   function switchMode(newMode, keepPosition = false) {
     mode = newMode;
     document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('active', t.dataset.mode === newMode));
@@ -4666,14 +4015,8 @@
     document.getElementById('localPanel').classList.toggle('hidden', mode !== 'local');
     document.getElementById('p2pPanel').classList.toggle('hidden', mode !== 'p2p');
     document.getElementById('analysisPanel').classList.toggle('hidden', mode !== 'analysis');
-    document.getElementById('puzzlePanel').classList.toggle('hidden', mode !== 'puzzles');
 
-    if (mode === 'puzzles') {
-      stopClock();
-      botThinking = false;
-      if (!puzzleActive) startNewPuzzle();
-      else { updateUI(); resizeBoard(); }
-    } else if (mode === 'analysis') {
+    if (mode === 'analysis') {
       stopClock();
       botThinking = false;
       updateUI();
@@ -4893,42 +4236,6 @@
       sfWorker.postMessage(`setoption name Hash value ${e.target.value}`);
       showToast(`Stockfish Hash set to ${e.target.value} MB`);
     }
-  });
-
-  document.getElementById('newPuzzleBtn').addEventListener('click', startNewPuzzle);
-  document.getElementById('puzzleTypeSelect').addEventListener('change', () => {
-    if (mode === 'puzzles') startNewPuzzle();
-  });
-  document.getElementById('puzzleDiffSelect').addEventListener('change', () => {
-    if (mode === 'puzzles') startNewPuzzle();
-  });
-  document.getElementById('puzzleRetryBtn').addEventListener('click', () => {
-    if (!puzzleActive) return;
-    puzzleActive.step = 0;
-    puzzleActive.solved = false;
-    puzzleHintArrow = null;
-    state = cloneState(puzzleActive.startState);
-    history = []; viewIndex = 0; lastMove = null;
-    selectedSq = null; legalForSelected = [];
-    document.getElementById('puzzlePromptBox').textContent = puzzleActive.label;
-    updateUI();
-  });
-  document.getElementById('puzzleHintBtn').addEventListener('click', () => {
-    if (!puzzleActive || puzzleActive.solved) return;
-    const expected = puzzleActive.solution[puzzleActive.step];
-    if (!expected) return;
-    puzzleHintArrow = { from: expected.from, to: expected.to };
-    drawBoard();
-    if (window.innerWidth <= 860) closeMobileSheet();
-    showToast('Hint arrow shown on board');
-  });
-  document.getElementById('puzzleSolveBtn').addEventListener('click', () => {
-    if (!puzzleActive || puzzleActive.solved) return;
-    puzzleActive.failed = true;
-    puzzleStats.streak = 0;
-    savePuzzleStats();
-    const expected = puzzleActive.solution[puzzleActive.step];
-    if (expected) handlePuzzleMove(expected);
   });
 
   document.getElementById('resetStatsBtn').addEventListener('click', () => {

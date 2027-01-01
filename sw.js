@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocketchess-v5';
+const CACHE_NAME = 'pocketchess-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
