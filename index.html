@@ -1361,14 +1361,24 @@
           </select>
         </div>
       </div>
-      <div class="field">
-        <label for="botClockSelect">Time Control</label>
-        <select id="botClockSelect">
-          <option value="0|0" selected>Unlimited</option>
-          <option value="180|2">3+2 Blitz</option>
-          <option value="300|0">5+0 Blitz</option>
-          <option value="600|0">10+0 Rapid</option>
-        </select>
+      <div class="control-grid">
+        <div class="field">
+          <label for="botClockSelect">Time Control</label>
+          <select id="botClockSelect">
+            <option value="0|0" selected>Unlimited</option>
+            <option value="180|2">3+2 Blitz</option>
+            <option value="300|0">5+0 Blitz</option>
+            <option value="600|0">10+0 Rapid</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="hashSelect">Engine Hash</label>
+          <select id="hashSelect">
+            <option value="16" selected>16 MB (Cool)</option>
+            <option value="32">32 MB (Balanced)</option>
+            <option value="64">64 MB (Deep)</option>
+          </select>
+        </div>
       </div>
       <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg);border:1px solid var(--border);border-radius:6px;padding:6px 9px;font-size:0.78rem;">
         <span id="botStatsText" style="font-weight:700;">Record: 0W · 0D · 0L</span>
@@ -1401,6 +1411,22 @@
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
         <div class="section-title">Multiplayer</div>
         <div id="p2pStatus" class="p2p-status"><span class="p2p-dot"></span><span>Offline</span></div>
+      </div>
+
+      <div id="mpSetupFields" class="control-grid">
+        <div class="field">
+          <label for="nicknameInput">Your Nickname</label>
+          <input id="nicknameInput" type="text" placeholder="Player" maxlength="16" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="mpClockSelect">Match Clock</label>
+          <select id="mpClockSelect">
+            <option value="0|0" selected>Unlimited</option>
+            <option value="180|2">3+2 Blitz</option>
+            <option value="300|0">5+0 Blitz</option>
+            <option value="600|0">10+0 Rapid</option>
+          </select>
+        </div>
       </div>
 
       <div id="mpSubTabs" class="sub-tabs">
@@ -1494,7 +1520,16 @@
 
       </div>
 
+      <div id="drawOfferBanner" class="hidden" style="background:rgba(54,146,231,0.16);border:1px solid var(--blue);border-radius:8px;padding:9px;display:flex;flex-direction:column;gap:7px;">
+        <div style="font-size:0.82rem;font-weight:700;text-align:center;">Opponent offered a draw</div>
+        <div class="btn-row">
+          <button id="acceptDrawBtn" class="btn btn-primary">Accept Draw</button>
+          <button id="declineDrawBtn" class="btn btn-danger">Decline</button>
+        </div>
+      </div>
+
       <div id="p2pConnectedControls" class="hidden btn-row">
+        <button id="p2pDrawBtn" class="btn btn-blue">Offer Draw</button>
         <button id="p2pRematchBtn" class="btn btn-primary">Rematch</button>
         <button id="p2pDisconnectBtn" class="btn btn-danger">Disconnect</button>
       </div>
@@ -2243,7 +2278,8 @@
         if (line === 'uciok') {
           // Mobile-friendly settings: 1 thread, 16MB RAM, Ponder OFF
           w.postMessage('setoption name Threads value 1');
-          w.postMessage('setoption name Hash value 16');
+          const hashMb = (document.getElementById('hashSelect') && document.getElementById('hashSelect').value) || '16';
+          w.postMessage(`setoption name Hash value ${hashMb}`);
           w.postMessage('setoption name Ponder value false');
           w.postMessage('isready');
         } else if (line === 'readyok') {
@@ -2323,6 +2359,10 @@
   // WebRTC P2P & Online PeerJS
   let pc = null, dc = null, p2pRole = null, p2pConnected = false;
   let onlinePeer = null, onlineConn = null, quickMatchAborted = false;
+  let mpTransport = 'online'; // 'online' | 'wifi'
+  let myNickname = 'You';
+  let oppNickname = 'Opponent';
+  let activeMpClock = '0|0';
 
   // DOM
   const canvas = document.getElementById('chessCanvas');
@@ -2748,7 +2788,10 @@
         localClock: document.getElementById('localClockSelect').value,
         autoFlip: document.getElementById('autoFlipToggle').checked,
         soundEnabled: soundEnabled,
-        showArrow: document.getElementById('showArrowToggle').checked
+        showArrow: document.getElementById('showArrowToggle').checked,
+        hashSize: document.getElementById('hashSelect').value,
+        nickname: document.getElementById('nicknameInput').value,
+        mpClock: document.getElementById('mpClockSelect').value
       };
       localStorage.setItem('pocketchess_settings', JSON.stringify(cfg));
     } catch (e) {}
@@ -2785,6 +2828,9 @@
         if (cfg.localClock) document.getElementById('localClockSelect').value = cfg.localClock;
         if (typeof cfg.autoFlip === 'boolean') document.getElementById('autoFlipToggle').checked = cfg.autoFlip;
         if (typeof cfg.showArrow === 'boolean') document.getElementById('showArrowToggle').checked = cfg.showArrow;
+        if (cfg.hashSize) document.getElementById('hashSelect').value = cfg.hashSize;
+        if (typeof cfg.nickname === 'string') { document.getElementById('nicknameInput').value = cfg.nickname; myNickname = cfg.nickname.trim() || 'You'; }
+        if (cfg.mpClock) document.getElementById('mpClockSelect').value = cfg.mpClock;
         if (typeof cfg.soundEnabled === 'boolean') {
           soundEnabled = cfg.soundEnabled;
           document.getElementById('soundBtn').textContent = `Sound: ${soundEnabled ? 'On' : 'Off'}`;
@@ -2844,8 +2890,11 @@
       bottomName.textContent = botColor === 'w' ? 'White' : 'Black';
     } else {
       const myColor = p2pRole === 'host' ? 'w' : (p2pRole === 'guest' ? 'b' : 'w');
-      topName.textContent = topColor === myColor ? 'You (Local Wi-Fi)' : 'Friend (Local Wi-Fi)';
-      bottomName.textContent = botColor === myColor ? 'You (Local Wi-Fi)' : 'Friend (Local Wi-Fi)';
+      const tag = mpTransport === 'online' ? 'Online' : 'Local Wi-Fi';
+      const meLabel = `${myNickname || 'You'} (${tag})`;
+      const oppLabel = `${oppNickname || 'Opponent'} (${tag})`;
+      topName.textContent = topColor === myColor ? meLabel : oppLabel;
+      bottomName.textContent = botColor === myColor ? meLabel : oppLabel;
     }
 
     topBar.classList.toggle('active-turn', !gameOver && state.turn === topColor);
@@ -2880,7 +2929,7 @@
       else if (mode === 'bot') statusSub.textContent = state.turn === humanColor ? 'Your turn' : 'Bot turn';
       else if (mode === 'p2p') {
         const myColor = p2pRole === 'host' ? 'w' : 'b';
-        statusSub.textContent = state.turn === myColor ? 'Your turn (Connected P2P)' : "Waiting for friend's move...";
+        statusSub.textContent = state.turn === myColor ? `Your turn (${mpTransport === 'online' ? 'Online' : 'Local Wi-Fi'})` : `Waiting for ${oppNickname || 'opponent'}...`;
       } else statusSub.textContent = 'Pass & Play mode';
     }
 
@@ -3450,18 +3499,44 @@
         (m.promo || null) === (msg.promo || null)
       );
       if (found) executeMove(found, true);
+    } else if (msg.type === 'hello') {
+      if (msg.name) oppNickname = String(msg.name).trim().slice(0, 16) || 'Opponent';
+      if (p2pRole === 'guest' && msg.clock) {
+        activeMpClock = msg.clock;
+        startNewGame(activeMpClock);
+      }
+      updateUI();
     } else if (msg.type === 'chat' && msg.text) {
-      appendChat('Opponent', String(msg.text).slice(0, 160), 'opp');
+      appendChat(oppNickname || 'Opponent', String(msg.text).slice(0, 160), 'opp');
       playSound('chat');
-    } else if (msg.type === 'resign') {
+    } else if (msg.type === 'draw_offer') {
+      if (!gameOver) {
+        document.getElementById('drawOfferBanner').classList.remove('hidden');
+        playSound('chat');
+        showToast(`${oppNickname || 'Opponent'} offered a draw`);
+      }
+    } else if (msg.type === 'draw_accept') {
+      document.getElementById('drawOfferBanner').classList.add('hidden');
       gameOver = true;
+      stopClock();
+      gameOverMsg = { title: 'Draw by Agreement', sub: 'Both players agreed to a draw' };
+      playSound('gameover');
+      updateUI();
+    } else if (msg.type === 'draw_decline') {
+      showToast(`${oppNickname || 'Opponent'} declined the draw`);
+    } else if (msg.type === 'resign') {
+      document.getElementById('drawOfferBanner').classList.add('hidden');
+      gameOver = true;
+      stopClock();
       const winner = p2pRole === 'host' ? 'White' : 'Black';
-      gameOverMsg = { title: `${winner} wins by resignation`, sub: 'Your opponent resigned' };
+      gameOverMsg = { title: `${winner} wins by resignation`, sub: `${oppNickname || 'Opponent'} resigned` };
       playSound('gameover');
       updateUI();
     } else if (msg.type === 'rematch') {
-      showToast('Opponent started a rematch!');
-      startNewGame('0|0');
+      document.getElementById('drawOfferBanner').classList.add('hidden');
+      if (msg.clock) activeMpClock = msg.clock;
+      showToast(`${oppNickname || 'Opponent'} started a rematch!`);
+      startNewGame(activeMpClock);
     }
   }
 
@@ -3482,6 +3557,8 @@
     document.getElementById('cancelQuickMatchBtn').classList.add('hidden');
     document.getElementById('quickMatchBtn').disabled = false;
     document.getElementById('mpSubTabs').classList.remove('hidden');
+    document.getElementById('mpSetupFields').classList.remove('hidden');
+    document.getElementById('drawOfferBanner').classList.add('hidden');
     setP2pStatus('Offline', '');
     updateUI();
   }
@@ -3509,41 +3586,24 @@
   function setupDataChannel(channel) {
     dc = channel;
     dc.onopen = () => {
+      mpTransport = 'wifi';
       p2pConnected = true;
+      myNickname = (document.getElementById('nicknameInput').value || '').trim() || 'You';
+      oppNickname = 'Friend';
+      activeMpClock = p2pRole === 'host' ? document.getElementById('mpClockSelect').value : '0|0';
       p2pHostFlow.classList.add('hidden');
       p2pJoinFlow.classList.add('hidden');
       p2pRoleBtns.classList.add('hidden');
+      document.getElementById('mpSetupFields').classList.add('hidden');
+      document.getElementById('mpSubTabs').classList.add('hidden');
       p2pConnectedControls.classList.remove('hidden');
-      setP2pStatus('Connected P2P', 'connected');
+      setP2pStatus('Local Wi-Fi Connected', 'connected');
       appendChat('System', 'Connected over Local Wi-Fi! Live chat is active.', 'sys');
       showToast('Connected over Local Wi-Fi!');
-      startNewGame('0|0');
+      p2pSend({ type: 'hello', name: myNickname, clock: p2pRole === 'host' ? activeMpClock : null });
+      startNewGame(activeMpClock);
     };
-    dc.onmessage = (ev) => {
-      try {
-        const msg = JSON.parse(ev.data);
-        if (msg.type === 'move') {
-          const found = generateLegalMoves(state).find(m =>
-            m.from.r === msg.from.r && m.from.c === msg.from.c &&
-            m.to.r === msg.to.r && m.to.c === msg.to.c &&
-            (m.promo || null) === (msg.promo || null)
-          );
-          if (found) executeMove(found, true);
-        } else if (msg.type === 'chat' && msg.text) {
-          appendChat('Friend', String(msg.text).slice(0, 160), 'opp');
-          playSound('chat');
-        } else if (msg.type === 'resign') {
-          gameOver = true;
-          const winner = p2pRole === 'host' ? 'White' : 'Black';
-          gameOverMsg = { title: `${winner} wins by resignation`, sub: 'Your friend resigned' };
-          playSound('gameover');
-          updateUI();
-        } else if (msg.type === 'rematch') {
-          showToast('Friend started a rematch!');
-          startNewGame('0|0');
-        }
-      } catch (e) {}
-    };
+    dc.onmessage = (ev) => { try { handleIncomingP2pMessage(JSON.parse(ev.data)); } catch (e) {} };
   }
 
   async function applyGuestAnswer(raw) {
@@ -3635,7 +3695,32 @@
   });
 
   document.getElementById('p2pRematchBtn').addEventListener('click', () => {
-    if (p2pConnected) { p2pSend({ type: 'rematch' }); startNewGame('0|0'); }
+    if (p2pConnected) {
+      document.getElementById('drawOfferBanner').classList.add('hidden');
+      p2pSend({ type: 'rematch', clock: activeMpClock });
+      startNewGame(activeMpClock);
+    }
+  });
+
+  document.getElementById('p2pDrawBtn').addEventListener('click', () => {
+    if (!p2pConnected || gameOver) return;
+    p2pSend({ type: 'draw_offer' });
+    showToast('Draw offer sent');
+  });
+
+  document.getElementById('acceptDrawBtn').addEventListener('click', () => {
+    document.getElementById('drawOfferBanner').classList.add('hidden');
+    if (p2pConnected) p2pSend({ type: 'draw_accept' });
+    gameOver = true;
+    stopClock();
+    gameOverMsg = { title: 'Draw by Agreement', sub: 'Both players agreed to a draw' };
+    playSound('gameover');
+    updateUI();
+  });
+
+  document.getElementById('declineDrawBtn').addEventListener('click', () => {
+    document.getElementById('drawOfferBanner').classList.add('hidden');
+    if (p2pConnected) p2pSend({ type: 'draw_decline' });
   });
 
   document.getElementById('p2pDisconnectBtn').addEventListener('click', () => { closeP2p(); showToast('Disconnected'); });
@@ -3684,15 +3769,21 @@
     onlineConn = conn;
     p2pRole = role;
     conn.on('open', () => {
+      mpTransport = 'online';
       p2pConnected = true;
+      myNickname = (document.getElementById('nicknameInput').value || '').trim() || 'You';
+      oppNickname = 'Opponent';
+      activeMpClock = p2pRole === 'host' ? document.getElementById('mpClockSelect').value : '0|0';
       onlineSubPanel.classList.add('hidden');
       wifiSubPanel.classList.add('hidden');
+      document.getElementById('mpSetupFields').classList.add('hidden');
       document.getElementById('mpSubTabs').classList.add('hidden');
       p2pConnectedControls.classList.remove('hidden');
       setP2pStatus('Online Connected', 'connected');
       appendChat('System', 'Connected online! Live chat is active.', 'sys');
-      showToast('Connected! Game started.');
-      startNewGame('0|0');
+      showToast('Connected online! Game started.');
+      p2pSend({ type: 'hello', name: myNickname, clock: p2pRole === 'host' ? activeMpClock : null });
+      startNewGame(activeMpClock);
     });
     conn.on('data', (data) => handleIncomingP2pMessage(data));
     conn.on('close', () => {
@@ -4130,12 +4221,22 @@
   /* =========================================================
      13. INITIALIZE ON WINDOW LOAD
      ========================================================= */
-  ['botLevel', 'playerSide', 'botClockSelect', 'localClockSelect', 'autoFlipToggle', 'showArrowToggle'].forEach(id => {
+  ['botLevel', 'playerSide', 'botClockSelect', 'localClockSelect', 'autoFlipToggle', 'showArrowToggle', 'hashSelect', 'mpClockSelect'].forEach(id => {
     const el = document.getElementById(id);
     if (el) el.addEventListener('change', saveSettings);
   });
 
   document.getElementById('soundBtn').addEventListener('click', saveSettings);
+  document.getElementById('nicknameInput').addEventListener('input', (e) => {
+    myNickname = e.target.value.trim() || 'You';
+    saveSettings();
+  });
+  document.getElementById('hashSelect').addEventListener('change', (e) => {
+    if (sfReady && sfWorker) {
+      sfWorker.postMessage(`setoption name Hash value ${e.target.value}`);
+      showToast(`Stockfish Hash set to ${e.target.value} MB`);
+    }
+  });
 
   document.getElementById('resetStatsBtn').addEventListener('click', () => {
     botStats = { w: 0, d: 0, l: 0 };
