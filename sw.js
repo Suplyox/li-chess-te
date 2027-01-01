@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pocketchess-v1';
+const CACHE_NAME = 'pocketchess-v2';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -36,6 +36,26 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+
+  // Network-first for HTML so Vercel updates show up immediately when online
+  const isHtml = event.request.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html');
+  if (isHtml) {
+    event.respondWith(
+      fetch(event.request)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return resp;
+        })
+        .catch(() => caches.match(event.request).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Cache-first for Stockfish WASM, icons, and manifest
   event.respondWith(
     caches.match(event.request).then((cached) => {
       if (cached) return cached;
