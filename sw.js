@@ -1,5 +1,5 @@
-const CACHE_NAME = 'pocketchess-v12';
-const VOICE_CACHE = 'pocketchess-voices-v1';
+const CACHE_NAME = 'pocketchess-v14';
+const VOICE_CACHE = 'pocketchess-voices-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
